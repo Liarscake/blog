@@ -1,0 +1,10 @@
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>Liarscake 的博客</title>
+        <link>https://liarscake.com/</link>
+        <description>Liar&#39;s cake 的博客</description>
+        <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>ElowynYang@outlook.com (Liarscake)</managingEditor>
+            <webMaster>ElowynYang@outlook.com (Liarscake)</webMaster>
+            <atom:link href="https://liarscake.com/index.xml" rel="self" type="application/rss+xml" />
+        </channel>
+</rss>

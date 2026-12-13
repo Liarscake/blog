@@ -1,0 +1,5 @@
+baseURL = 'https://liarscake.com/'
+locale = 'zh-CN'
+title = 'Liarscake 的博客'
+hasCJKLanguage = true
+theme = 'LoveIt'
