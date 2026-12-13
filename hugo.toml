@@ -3,3 +3,7 @@ locale = 'zh-CN'
 title = 'Liarscake 的博客'
 hasCJKLanguage = true
 theme = 'LoveIt'
+
+[caches]
+  [caches.images]
+    dir = ':cacheDir/images'
