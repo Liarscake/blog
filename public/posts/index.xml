@@ -4,5 +4,16 @@
         <link>https://liarscake.com/posts/</link>
         <description>所有文章 | Liarscake 的博客</description>
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>ElowynYang@outlook.com (Liarscake)</managingEditor>
-            <webMaster>ElowynYang@outlook.com (Liarscake)</webMaster><atom:link href="https://liarscake.com/posts/index.xml" rel="self" type="application/rss+xml" /></channel>
+            <webMaster>ElowynYang@outlook.com (Liarscake)</webMaster><lastBuildDate>Sun, 13 Dec 2026 07:07:07 &#43;0100</lastBuildDate><atom:link href="https://liarscake.com/posts/index.xml" rel="self" type="application/rss+xml" /><item>
+    <title>关于我</title>
+    <link>https://liarscake.com/about/</link>
+    <pubDate>Sun, 13 Dec 2026 07:07:07 &#43;0100</pubDate>
+    <author>ElowynYang@outlook.com (Liarscake)</author>
+    <guid>https://liarscake.com/about/</guid>
+    <description><![CDATA[<h1 id="all-about">All about</h1>
+<p>你好。</p>
+<p>我是 Liarscake，你可以称呼我为 Liarscake、PartyParrot、pp（？）。</p>
+<p>还有更多网名，都和 Liar 有关。但是在技术圈仅用以上几个，因为我不想在其他平台或圈子被认出来，所以恳请如果有人在其他地方认出我，请不要说出来。</p>]]></description>
+</item>
+</channel>
 </rss>

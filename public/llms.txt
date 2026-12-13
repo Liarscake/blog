@@ -1,0 +1,7 @@
+# Liarscake 的博客
+
+> Liar's cake 的博客
+
+## Posts
+
+- [关于我](https://liarscake.com/about/index.md)
