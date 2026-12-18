@@ -1,7 +1,11 @@
-# Liarscake 的博客
+# Liar's cake 的博客
 
 > Liar's cake 的博客
 
+## 页面
+
+- [关于](https://www.liarscake.com/about/index.md)
+
 ## Posts
 
-- [关于我](https://liarscake.com/about/index.md)
+- [Ren'Py从入门到入土：游戏生命周期](https://www.liarscake.com/renpy-from-beginner-to-expert-the-game-lifecycle/index.md)

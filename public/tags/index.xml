@@ -1,19 +1,28 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
-		<title>Tags on Liarscake 的博客</title>
-		<link>https://liarscake.com/tags/</link>
-		<description>Recent content in Tags on Liarscake 的博客</description>
+		<title>Tags on Liar&#39;s cake 的博客</title>
+		<link>https://www.liarscake.com/tags/</link>
+		<description>Recent content in Tags on Liar&#39;s cake 的博客</description>
 		<generator>Hugo</generator>
 		<language>zh-CN</language>
 		
-			<managingEditor>ElowynYang@outlook.com (Liarscake)</managingEditor>
+			<managingEditor>lysandrareyes03@gmail.com (Liarscake)</managingEditor>
 		
 		
-			<webMaster>ElowynYang@outlook.com (Liarscake)</webMaster>
+			<webMaster>lysandrareyes03@gmail.com (Liarscake)</webMaster>
 		
 		
 		
-			<atom:link href="https://liarscake.com/tags/index.xml" rel="self" type="application/rss+xml" />
+			<lastBuildDate>Fri, 18 Dec 2026 20:56:22 +0800</lastBuildDate>
+		
+			<atom:link href="https://www.liarscake.com/tags/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Ren&#39;Py</title>
+				<link>https://www.liarscake.com/tags/renpy/</link>
+				<pubDate>Fri, 18 Dec 2026 20:56:22 +0800</pubDate><author>lysandrareyes03@gmail.com (Liarscake)</author>
+				<guid>https://www.liarscake.com/tags/renpy/</guid>
+				<description></description>
+			</item>
 	</channel>
 </rss>
