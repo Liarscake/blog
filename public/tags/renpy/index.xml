@@ -4,12 +4,20 @@
         <link>https://www.liarscake.com/tags/renpy/</link>
         <description>Ren&#39;Py - 标签 - Liar&#39;s cake 的博客</description>
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>lysandrareyes03@gmail.com (Liarscake)</managingEditor>
-            <webMaster>lysandrareyes03@gmail.com (Liarscake)</webMaster><lastBuildDate>Fri, 18 Dec 2026 20:56:22 &#43;0800</lastBuildDate><atom:link href="https://www.liarscake.com/tags/renpy/index.xml" rel="self" type="application/rss+xml" /><item>
+            <webMaster>lysandrareyes03@gmail.com (Liarscake)</webMaster><lastBuildDate>Sat, 19 Dec 2026 15:31:55 &#43;0800</lastBuildDate><atom:link href="https://www.liarscake.com/tags/renpy/index.xml" rel="self" type="application/rss+xml" /><item>
+    <title>Ren&#39;Py从入门到入土：作弊与反作弊</title>
+    <link>https://www.liarscake.com/posts/renpy-tutorial-2/</link>
+    <pubDate>Sat, 19 Dec 2026 15:31:55 &#43;0800</pubDate>
+    <author>lysandrareyes03@gmail.com (Liarscake)</author>
+    <guid>https://www.liarscake.com/posts/renpy-tutorial-2/</guid>
+    <description><![CDATA[<p>在开始前，需要提醒的是，这个系列并不真的是从<strong>入门</strong>开始，而是作为对于《 DDLC Mod 开发指南》之后的提升篇，涉及到对于 Ren&rsquo;Py 的底层逻辑与代码改动，需要一定的 Ren&rsquo;Py 开发经验与 Python 基础。对于初入者，本系列将不会对入门 Ren&rsquo;Py 与 Mod 开发有任何的帮助，您应该在阅读《 DDLC Mod 开发指南》后阅读本系列。本系列旨在通过对 Ren&rsquo;Py 底层代码的解读与介绍为想要提升自己的编程能力的人提供帮助。</p>]]></description>
+</item>
+<item>
     <title>Ren&#39;Py从入门到入土：游戏生命周期</title>
-    <link>https://www.liarscake.com/posts/renpy-game-lifecycle/</link>
+    <link>https://www.liarscake.com/posts/renpy-tutorial-1/</link>
     <pubDate>Fri, 18 Dec 2026 20:56:22 &#43;0800</pubDate>
     <author>lysandrareyes03@gmail.com (Liarscake)</author>
-    <guid>https://www.liarscake.com/posts/renpy-game-lifecycle/</guid>
+    <guid>https://www.liarscake.com/posts/renpy-tutorial-1/</guid>
     <description><![CDATA[<h1 id="before-beginning">Before Beginning</h1>
 <p>在开始前，需要提醒的是，这个系列并不真的是从<strong>入门</strong>开始，而是作为对于《 DDLC Mod 开发指南》之后的提升篇，涉及到对于 Ren&rsquo;Py 的底层逻辑与代码改动，需要一定的 Ren&rsquo;Py 开发经验与 Python 基础。对于初入者，本系列将不会对入门 Ren&rsquo;Py 与 Mod 开发有任何的帮助，您应该在阅读《 DDLC Mod 开发指南》后阅读本系列。本系列旨在通过对 Ren&rsquo;Py 底层代码的解读与介绍为想要提升自己的编程能力的人提供帮助。</p>]]></description>
 </item>

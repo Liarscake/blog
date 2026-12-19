@@ -1,4 +1,177 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url("https://cdn.jsdelivr.net/npm/prismjs@1.30.0/themes/prism.min.css");
 
 $header-title-font-family: Inter, Sarasa Gothic SC;
 $global-font-family: Inter, Sarasa Gothic SC;
+$code-font-family: Sarasa Fixed SC, monospace;
+
+/* 行内代码块 */
+code {
+  margin: 0 .2rem;
+  font-size: .9em;
+  border: 1px solid #d6d6d6;
+  border-radius: .2rem;
+}
+
+/* 预格式代码块(用tab键插入的代码块) */
+pre code {
+  margin: 0;
+  border: none;
+  font-size: .875rem;
+}
+
+/* 标题里的代码块样式 */
+.page.single .content>h2 code {
+  color: #f7ab01;
+  background: transparent !important;
+  border: none;
+}
+
+/* 分隔线 */
+hr {
+  border: none;
+  border-bottom: 2px dashed #7a7a7a !important;
+}
+
+/* 页脚分割线 */
+.footer {
+  display: block;
+border-top-width: 3px;
+  border-top-style: solid;
+  border-top-color: #96c1db;
+  position: relative;
+  z-index: -1;
+  max-width: 800px;
+  width: 60%;
+  margin: .5rem auto 0 auto;
+padding-left: 0rem;
+padding-right: 0rem;
+}
+@media only screen and (max-width: 1440px) {
+  .footer {
+      width:54.5%
+  }
+}
+@media only screen and (max-width: 1200px) {
+  .footer {
+      width:50.5%
+  }
+}
+@media only screen and (max-width: 960px) {
+  .footer {
+      width: 77%
+  }
+}
+@media only screen and (max-width: 680px) {
+  .footer {
+      width: 95%
+  }
+}
+
+/* 悬浮播放器层级置顶 */
+.aplayer.aplayer-fixed {
+  z-index: 999;
+}
+
+/* 适配 LoveIt 暗色主题 */
+[theme="dark"] .aplayer.aplayer-fixed,
+[theme="dark"] .aplayer.aplayer-fixed .aplayer-info,
+[theme="dark"] .aplayer.aplayer-fixed .aplayer-list,
+[theme="dark"] .aplayer.aplayer-fixed .aplayer-miniswitcher {
+  background: #252627;
+  color: #a9a9b3;
+  border-color: #363636;
+}
+
+[theme="dark"] .aplayer.aplayer-fixed .aplayer-list li:hover,
+[theme="dark"] .aplayer.aplayer-fixed .aplayer-list li.aplayer-list-light {
+  background: #363636;
+}
+
+/* PrismJS 主题适配 */
+pre[class*="language-"],
+code[class*="language-"] {
+  font-family: $code-font-family;
+  font-size: .875rem;
+}
+
+pre[class*="language-"] {
+  background: $code-background-color;
+}
+
+[theme="dark"] pre[class*="language-"],
+[theme="dark"] code[class*="language-"] {
+  color: #a9b2c0;
+  text-shadow: none;
+  background: $code-background-color-dark;
+}
+
+[theme="dark"] pre[class*="language-"] .token.comment,
+[theme="dark"] pre[class*="language-"] .token.prolog,
+[theme="dark"] pre[class*="language-"] .token.doctype,
+[theme="dark"] pre[class*="language-"] .token.cdata {
+  color: #9398a1;
+}
+
+[theme="dark"] pre[class*="language-"] .token.punctuation {
+  color: #a9a9b3;
+}
+
+[theme="dark"] pre[class*="language-"] .token.namespace {
+  opacity: .7;
+}
+
+[theme="dark"] pre[class*="language-"] .token.boolean,
+[theme="dark"] pre[class*="language-"] .token.number {
+  color: #db985c;
+}
+
+[theme="dark"] pre[class*="language-"] .token.property,
+[theme="dark"] pre[class*="language-"] .token.tag,
+[theme="dark"] pre[class*="language-"] .token.constant,
+[theme="dark"] pre[class*="language-"] .token.symbol {
+  color: #41b0f5;
+}
+
+[theme="dark"] pre[class*="language-"] .token.attr-name,
+[theme="dark"] pre[class*="language-"] .token.builtin,
+[theme="dark"] pre[class*="language-"] .token.char,
+[theme="dark"] pre[class*="language-"] .token.inserted,
+[theme="dark"] pre[class*="language-"] .token.selector,
+[theme="dark"] pre[class*="language-"] .token.string {
+  color: #8cc570;
+}
+
+[theme="dark"] pre[class*="language-"] .token.atrule,
+[theme="dark"] pre[class*="language-"] .token.attr-value,
+[theme="dark"] pre[class*="language-"] .token.keyword {
+  color: #d371e3;
+}
+
+[theme="dark"] pre[class*="language-"] .token.class-name,
+[theme="dark"] pre[class*="language-"] .token.function {
+  color: #41b0f5;
+}
+
+[theme="dark"] pre[class*="language-"] .token.important,
+[theme="dark"] pre[class*="language-"] .token.regex,
+[theme="dark"] pre[class*="language-"] .token.variable,
+[theme="dark"] pre[class*="language-"] .token.entity,
+[theme="dark"] pre[class*="language-"] .token.operator,
+[theme="dark"] pre[class*="language-"] .token.url {
+  color: #ecbf6f;
+  background: transparent;
+}
+
+[theme="dark"] pre[class*="language-"] .token.deleted {
+  color: #f26c7a;
+}
+
+/* 代码块正文颜色由 Prism 管理，避免被 LoveIt 的行内代码颜色覆盖 */
+pre[class*="language-"] > code[class*="language-"] {
+  color: #24292f;
+}
+
+[theme="dark"] pre[class*="language-"] > code[class*="language-"] {
+  color: #a9b2c0;
+}

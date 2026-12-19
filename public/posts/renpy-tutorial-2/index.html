@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Ren&#39;Py从入门到入土：作弊与反作弊 - Liar&#39;s cake 的博客</title><meta name="Description" content="Liar&#39;s cake 的博客"><meta property="og:url" content="https://www.liarscake.com/posts/renpy-tutorial-2/">
+    <meta property="og:site_name" content="Liar&#39;s cake 的博客">
+    <meta property="og:title" content="Ren&#39;Py从入门到入土：作弊与反作弊">
+    <meta property="og:description" content="在开始前，需要提醒的是，这个系列并不真的是从入门开始，而是作为对于《 DDLC Mod 开发指南》之后的提升篇，涉及到对于 Ren’Py 的底层逻辑与代码改动，需要一定的 Ren’Py 开发经验与 Python 基础。对于初入者，本系列将不会对入门 Ren’Py 与 Mod 开发有任何的帮助，您应该在阅读《 DDLC Mod 开发指南》后阅读本系列。本系列旨在通过对 Ren’Py 底层代码的解读与介绍为想要提升自己的编程能力的人提供帮助。">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:type" content="article">
+        <meta property="article:section" content="posts">
+        <meta property="article:published_time" content="2026-12-19T15:31:55+08:00">
+        <meta property="article:modified_time" content="2026-12-19T15:31:55+08:00">
+        <meta property="article:tag" content="Ren&#39;Py">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Ren&#39;Py从入门到入土：作弊与反作弊">
+    <meta name="twitter:description" content="在开始前，需要提醒的是，这个系列并不真的是从入门开始，而是作为对于《 DDLC Mod 开发指南》之后的提升篇，涉及到对于 Ren’Py 的底层逻辑与代码改动，需要一定的 Ren’Py 开发经验与 Python 基础。对于初入者，本系列将不会对入门 Ren’Py 与 Mod 开发有任何的帮助，您应该在阅读《 DDLC Mod 开发指南》后阅读本系列。本系列旨在通过对 Ren’Py 底层代码的解读与介绍为想要提升自己的编程能力的人提供帮助。">
+<meta name="application-name" content="Liar&#39;s cake 的博客">
+<meta name="apple-mobile-web-app-title" content="Liar&#39;s cake 的博客"><meta name="referrer" content="strict-origin-when-cross-origin" /><meta name="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#1b1c20"><link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest"><link rel="canonical" href="https://www.liarscake.com/posts/renpy-tutorial-2/" /><link rel="prev" href="https://www.liarscake.com/posts/renpy-tutorial-1/" /><link rel="alternate" href="https://www.liarscake.com/posts/renpy-tutorial-2/index.md" type="text/markdown" title="Ren&#39;Py从入门到入土：作弊与反作弊"><link rel="describedby" href="https://www.liarscake.com/llms.txt"><link rel="stylesheet" href="/css/style.custom.min.09d7b1eb9f27466b396ed1c98f30514ef76ea3fadc1d326eb6027a293cbddddf4f00705526044e3ddaf6de990cb6e04169bb7fb6fb7041fae23c34b6d656b8ee.css" integrity="sha512-Cdex658nRms5btHJjzBRTvduo/rcHTJutgJ6KTy93d9PAHBVJgROPdr23pkMtuBBabt/tvtwQfriPDS21la47g=="><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@id":"https://www.liarscake.com/#person","@type":"Person","image":"https://www.liarscake.com/Avatar.png","name":"Liarscake"},"dateModified":"2026-12-19T15:31:55+08:00","datePublished":"2026-12-19T15:31:55+08:00","genre":"posts","headline":"Ren'Py从入门到入土：作弊与反作弊","inLanguage":"zh-CN","keywords":"Ren'Py","mainEntityOfPage":{"@id":"https://www.liarscake.com/posts/renpy-tutorial-2/","@type":"WebPage"},"publisher":{"@type":"Organization","name":"Liarscake"},"url":"https://www.liarscake.com/posts/renpy-tutorial-2/","wordCount":7976}</script></head>
+    <body data-header-desktop="fixed" data-header-mobile="auto" data-pagefind-ignore="all"><script>
+          (() => {
+            const query = window.matchMedia('(prefers-color-scheme: dark)');
+            const paint = isDark => {
+              document.body.setAttribute('theme', isDark ? 'dark' : 'light');
+              const meta = document.querySelector('meta[name="theme-color"][data-dark]');
+              if (meta) meta.content = isDark ? meta.dataset.dark : meta.dataset.light;
+            };
+             
+            const stored = () => {
+              try { return window.localStorage.getItem('theme'); } catch { return null; }
+            };
+             
+            window.applyTheme = mode => {
+              const theme = [mode, stored(), document.body.getAttribute('cfg-theme'), 'auto'].find(value => ['auto', 'light', 'dark'].includes(value)) || 'auto';
+              document.body.setAttribute('cfg-theme', theme);
+              paint(theme === 'dark' || (theme === 'auto' && query.matches));
+            };
+
+            applyTheme();
+             
+            const repaint = () => applyTheme(document.body.getAttribute('cfg-theme'));
+            query.addEventListener('change', repaint);
+             
+            window.addEventListener('storage', event => { if (event.key === 'theme' || event.key === null) applyTheme(); });
+            window.addEventListener('pageshow', event => { if (event.persisted) applyTheme(); });
+             
+            window.addEventListener('beforeprint', () => {
+              document.body.setAttribute('data-printing', '');
+              paint(false);
+            });
+            window.addEventListener('afterprint', () => {
+              document.body.removeAttribute('data-printing');
+              repaint();
+            });
+          })();
+        </script>
+
+        <a href="#main-content" class="skip-link">跳到正文</a>
+
+        <div id="mask"></div><div class="wrapper"><header class="desktop" id="header-desktop">
+    <div class="header-wrapper">
+        <div class="header-title">
+            <a href="/" title="Liar&#39;s cake 的博客"><img class="logo" src="/Avatar.png" alt="/Avatar.png" title="/Avatar.png" /><span id="id-1" class="typeit"></span></a>
+        </div>
+        <div class="menu">
+            <div class="menu-inner"><a class="menu-item" href="/posts/"> 文章 </a><a class="menu-item" href="/tags/"> 标签 </a><a class="menu-item" href="/categories/"> 分类 </a><a class="menu-item" href="/about/"> 关于 </a><span class="menu-item delimiter"></span><button type="button" class="menu-item search-toggle link-like" id="search-toggle-desktop" title="搜索" aria-label="搜索" aria-haspopup="dialog" aria-controls="search-dialog" aria-keyshortcuts="/ Control+K Meta+K">
+                        <svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>
+                    </button><button type="button" class="menu-item theme-switch link-like" title="切换主题" aria-label="切换主题" data-label="切换主题" data-label-auto="跟随系统" data-label-light="浅色" data-label-dark="深色"><svg class="icon theme-icon-auto" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M448 256c0-106-86-192-192-192l0 384c106 0 192-86 192-192zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0z"/></svg><svg class="icon theme-icon-light" viewBox="0 0 576 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M288-32c8.4 0 16.3 4.4 20.6 11.7L364.1 72.3 468.9 46c8.2-2 16.9 .4 22.8 6.3S500 67 498 75.1l-26.3 104.7 92.7 55.5c7.2 4.3 11.7 12.2 11.7 20.6s-4.4 16.3-11.7 20.6L471.7 332.1 498 436.8c2 8.2-.4 16.9-6.3 22.8S477 468 468.9 466l-104.7-26.3-55.5 92.7c-4.3 7.2-12.2 11.7-20.6 11.7s-16.3-4.4-20.6-11.7L211.9 439.7 107.2 466c-8.2 2-16.8-.4-22.8-6.3S76 445 78 436.8l26.2-104.7-92.6-55.5C4.4 272.2 0 264.4 0 256s4.4-16.3 11.7-20.6L104.3 179.9 78 75.1c-2-8.2 .3-16.8 6.3-22.8S99 44 107.2 46l104.7 26.2 55.5-92.6 1.8-2.6c4.5-5.7 11.4-9.1 18.8-9.1zm0 144a144 144 0 1 0 0 288 144 144 0 1 0 0-288zm0 240a96 96 0 1 1 0-192 96 96 0 1 1 0 192z"/></svg><svg class="icon theme-icon-dark" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M256 0C114.6 0 0 114.6 0 256S114.6 512 256 512c68.8 0 131.3-27.2 177.3-71.4 7.3-7 9.4-17.9 5.3-27.1s-13.7-14.9-23.8-14.1c-4.9 .4-9.8 .6-14.8 .6-101.6 0-184-82.4-184-184 0-72.1 41.5-134.6 102.1-164.8 9.1-4.5 14.3-14.3 13.1-24.4S322.6 8.5 312.7 6.3C294.4 2.2 275.4 0 256 0z"/></svg>
+</button>
+</div>
+        </div>
+    </div>
+</header><header class="mobile" id="header-mobile">
+    <div class="header-container">
+        <div class="header-wrapper">
+            <div class="header-title">
+                <a href="/" title="Liar&#39;s cake 的博客"><img class="logo" src="/Avatar.png" alt="/Avatar.png" title="/Avatar.png" /><span id="id-2" class="typeit"></span></a>
+            </div>
+            <button type="button" class="menu-toggle" id="menu-toggle-mobile" title="菜单" aria-label="菜单" aria-controls="menu-mobile" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="menu" id="menu-mobile"><div class="search-wrapper">
+                    <button type="button" class="search-toggle" id="search-toggle-mobile" aria-haspopup="dialog" aria-controls="search-dialog" aria-keyshortcuts="/ Control+K Meta+K">
+                        <span class="search-icon"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span>
+                        <span class="search-placeholder">搜索文章标题或内容...</span>
+                    </button>
+                </div><a class="menu-item" href="/posts/" title="">文章</a><a class="menu-item" href="/tags/" title="">标签</a><a class="menu-item" href="/categories/" title="">分类</a><a class="menu-item" href="/about/" title="">关于</a><button type="button" class="menu-item theme-switch link-like" title="切换主题" aria-label="切换主题" data-label="切换主题" data-label-auto="跟随系统" data-label-light="浅色" data-label-dark="深色"><svg class="icon theme-icon-auto" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M448 256c0-106-86-192-192-192l0 384c106 0 192-86 192-192zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0z"/></svg><svg class="icon theme-icon-light" viewBox="0 0 576 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M288-32c8.4 0 16.3 4.4 20.6 11.7L364.1 72.3 468.9 46c8.2-2 16.9 .4 22.8 6.3S500 67 498 75.1l-26.3 104.7 92.7 55.5c7.2 4.3 11.7 12.2 11.7 20.6s-4.4 16.3-11.7 20.6L471.7 332.1 498 436.8c2 8.2-.4 16.9-6.3 22.8S477 468 468.9 466l-104.7-26.3-55.5 92.7c-4.3 7.2-12.2 11.7-20.6 11.7s-16.3-4.4-20.6-11.7L211.9 439.7 107.2 466c-8.2 2-16.8-.4-22.8-6.3S76 445 78 436.8l26.2-104.7-92.6-55.5C4.4 272.2 0 264.4 0 256s4.4-16.3 11.7-20.6L104.3 179.9 78 75.1c-2-8.2 .3-16.8 6.3-22.8S99 44 107.2 46l104.7 26.2 55.5-92.6 1.8-2.6c4.5-5.7 11.4-9.1 18.8-9.1zm0 144a144 144 0 1 0 0 288 144 144 0 1 0 0-288zm0 240a96 96 0 1 1 0-192 96 96 0 1 1 0 192z"/></svg><svg class="icon theme-icon-dark" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M256 0C114.6 0 0 114.6 0 256S114.6 512 256 512c68.8 0 131.3-27.2 177.3-71.4 7.3-7 9.4-17.9 5.3-27.1s-13.7-14.9-23.8-14.1c-4.9 .4-9.8 .6-14.8 .6-101.6 0-184-82.4-184-184 0-72.1 41.5-134.6 102.1-164.8 9.1-4.5 14.3-14.3 13.1-24.4S322.6 8.5 312.7 6.3C294.4 2.2 275.4 0 256 0z"/></svg>
+</button>
+</div>
+    </div>
+</header><dialog class="search-dialog" id="search-dialog" aria-label="搜索">
+    <div class="search-panel" role="search">
+        <div class="search-bar">
+            <div class="search-field">
+                <span class="search-icon"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span>
+                <input type="text" class="search-input" id="search-input" role="combobox" aria-label="搜索" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" placeholder="搜索文章标题或内容..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+                <span class="search-loading" id="search-loading" hidden>
+                    <svg class="icon icon-spin" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M208 48a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zm0 416a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM48 208a48 48 0 1 1 0 96 48 48 0 1 1 0-96zm368 48a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM75 369.1A48 48 0 1 1 142.9 437 48 48 0 1 1 75 369.1zM75 75A48 48 0 1 1 142.9 142.9 48 48 0 1 1 75 75zM437 369.1A48 48 0 1 1 369.1 437 48 48 0 1 1 437 369.1z"/></svg>
+                </span>
+                <button type="button" class="search-clear link-like" id="search-clear" title="清空" aria-label="清空" hidden>
+                    <svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM167 167c9.4-9.4 24.6-9.4 33.9 0l55 55 55-55c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-55 55 55 55c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-55-55-55 55c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l55-55-55-55c-9.4-9.4-9.4-24.6 0-33.9z"/></svg>
+                </button>
+            </div>
+            <button type="button" class="search-cancel link-like" id="search-cancel">取消</button>
+        </div>
+        <div class="search-dropdown" id="search-dropdown" hidden>
+            <ul class="search-results" id="search-results" role="listbox" aria-label="搜索结果" hidden></ul>
+            <div class="search-empty" id="search-empty" hidden></div>
+            <div class="search-footer">
+                <label class="search-shortcut">
+                    <input type="checkbox" id="search-slash" checked> 按 / 键打开搜索
+                </label>
+                <span class="search-by">
+                    Search by <a href="https://www.fusejs.io/" rel="noopener noreferrer" target="_blank">Fuse.js</a>
+                </span>
+            </div>
+        </div>
+        <div class="search-status" id="search-status" role="status"></div>
+    </div>
+</dialog>
+<main class="main" id="main-content" tabindex="-1">
+                <div class="container"><div class="toc" id="toc-auto">
+            <h2 class="toc-title">目录</h2>
+            <div class="toc-content" id="toc-content-auto"></div>
+        </div><article class="page single"><h1 class="single-title title-flip-in" data-pagefind-meta="title[data-title]" data-title="Ren&#39;Py从入门到入土：作弊与反作弊">Ren&#39;Py从入门到入土：作弊与反作弊</h1><div class="post-meta" data-pagefind-ignore>
+            <div class="post-meta-line">
+                <span class="post-author"><a href="/" title="Author" rel="author" class="author"><img class="author-avatar" src="/Avatar.png" alt="" width="20" height="20" />Liarscake</a></span>&nbsp;<span class="post-category">收录于 <a href="/categories/tutorial/"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M64 400l384 0c8.8 0 16-7.2 16-16l0-240c0-8.8-7.2-16-16-16l-149.3 0c-17.3 0-34.2-5.6-48-16L212.3 83.2c-2.8-2.1-6.1-3.2-9.6-3.2L64 80c-8.8 0-16 7.2-16 16l0 288c0 8.8 7.2 16 16 16zm384 48L64 448c-35.3 0-64-28.7-64-64L0 96C0 60.7 28.7 32 64 32l138.7 0c13.8 0 27.3 4.5 38.4 12.8l38.4 28.8c5.5 4.2 12.3 6.4 19.2 6.4L448 80c35.3 0 64 28.7 64 64l0 240c0 35.3-28.7 64-64 64z"/></svg>Tutorial</a></span></div>
+            <div class="post-meta-line"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M120 0c13.3 0 24 10.7 24 24l0 40 160 0 0-40c0-13.3 10.7-24 24-24s24 10.7 24 24l0 40 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-40c0-13.3 10.7-24 24-24zM384 432c8.8 0 16-7.2 16-16l0-64-88 0 0 80 72 0zm16-128l0-80-88 0 0 80 88 0zm-136 0l0-80-80 0 0 80 80 0zm-128 0l0-80-88 0 0 80 88 0zM48 352l0 64c0 8.8 7.2 16 16 16l72 0 0-80-88 0zm136 0l0 80 80 0 0-80-80 0zM120 112l-56 0c-8.8 0-16 7.2-16 16l0 48 352 0 0-48c0-8.8-7.2-16-16-16l-264 0z"/></svg>&nbsp;<time datetime="2026-12-19">2026-12-19</time>&nbsp;<svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M36.4 353.2c4.1-14.6 11.8-27.9 22.6-38.7l181.2-181.2 33.9-33.9c16.6 16.6 51.3 51.3 104 104l33.9 33.9-33.9 33.9-181.2 181.2c-10.7 10.7-24.1 18.5-38.7 22.6L30.4 510.6c-8.3 2.3-17.3 0-23.4-6.2S-1.4 489.3 .9 481L36.4 353.2zm55.6-3.7c-4.4 4.7-7.6 10.4-9.3 16.6l-24.1 86.9 86.9-24.1c6.4-1.8 12.2-5.1 17-9.7L91.9 349.5zm354-146.1c-16.6-16.6-51.3-51.3-104-104L308 65.5C334.5 39 349.4 24.1 352.9 20.6 366.4 7 384.8-.6 404-.6S441.6 7 455.1 20.6l35.7 35.7C504.4 69.9 512 88.3 512 107.4s-7.6 37.6-21.2 51.1c-3.5 3.5-18.4 18.4-44.9 44.9z"/></svg>&nbsp;约 7976 字&nbsp;
+                <svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M464 256a208 208 0 1 1 -416 0 208 208 0 1 1 416 0zM0 256a256 256 0 1 0 512 0 256 256 0 1 0 -512 0zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"/></svg>&nbsp;预计阅读 16 分钟&nbsp;
+            </div></div><div class="details toc" id="toc-static" data-pagefind-ignore data-kept="">
+                <div class="details-summary toc-title">
+                    <span>目录</span>
+                    <span><svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                </div>
+                <div class="details-content toc-content" id="toc-content-static"><nav id="TableOfContents">
+  <ul>
+    <li><a href="#视觉小说里的作弊">视觉小说里的“作弊”？</a></li>
+    <li><a href="#在开始之前你真的需要反作弊吗">在开始之前：你真的需要反作弊吗？</a></li>
+    <li><a href="#0x01进攻与防守">0x01：进攻与防守。</a></li>
+    <li><a href="#0x02-进攻沿生命周期找入口">0x02 进攻：沿生命周期找入口</a>
+      <ul>
+        <li><a href="#2x01-启动阶段environmenttxt参数与自带的-python">2x01 启动阶段：<code>environment.txt</code>、参数与自带的 Python</a>
+          <ul>
+            <li><a href="#environmenttxt"><code>environment.txt</code></a></li>
+            <li><a href="#参数传递">参数传递</a></li>
+          </ul>
+        </li>
+        <li><a href="#2x02-资源与脚本rperparpyc">2x02 资源与脚本：<code>.rpe</code>、<code>.rpa</code>、<code>.rpyc</code></a>
+          <ul>
+            <li><a href="#rpeearly-init-执行的扩展包"><code>.rpe</code>：Early Init 执行的扩展包</a></li>
+            <li><a href="#rpa简单的反混淆"><code>.rpa</code>：简单的反混淆</a></li>
+            <li><a href="#rpyc-与-rpy反编译与重打包"><code>.rpyc</code> 与 <code>.rpy</code>：反编译与重打包</a></li>
+          </ul>
+        </li>
+        <li><a href="#2x03-运行阶段控制台--warp">2x03 运行阶段：控制台、<code>--warp</code></a></li>
+        <li><a href="#2x04-存档与持久化pickle-是把双刃剑">2x04 存档与持久化：pickle 是把双刃剑</a></li>
+        <li><a href="#2x05-内存层cheat-engine">2x05 内存层：Cheat Engine</a></li>
+      </ul>
+    </li>
+    <li><a href="#0x03-防守在同一节点布防">0x03 防守：在同一节点布防</a>
+      <ul>
+        <li><a href="#3x01-发布卫生关闭开发者模式">3x01 发布卫生：关闭开发者模式</a>
+          <ul>
+            <li><a href="#显式关闭开发入口">显式关闭开发入口</a></li>
+            <li><a href="#只发布编译产物清理孤立文件">只发布编译产物，清理孤立文件</a></li>
+          </ul>
+        </li>
+        <li><a href="#3x02-资源与脚本提高解包和改写的成本">3x02 资源与脚本：提高解包和改写的成本</a>
+          <ul>
+            <li><a href="#禁止加载rpe">禁止加载<code>.rpe</code></a></li>
+            <li><a href="#自定义-archive-handler">自定义 Archive Handler</a></li>
+            <li><a href="#脚本锁与混淆">脚本锁与混淆</a></li>
+          </ul>
+        </li>
+        <li><a href="#3x03-运行时关入口查参数">3x03 运行时：关入口、查参数</a></li>
+        <li><a href="#3x04-校验存档不变量封签与蜜罐">3x04 校验：存档不变量、封签与蜜罐</a>
+          <ul>
+            <li><a href="#读档后校验不变量">读档后校验不变量</a></li>
+            <li><a href="#给关键数值加封签">给关键数值加“封签”</a></li>
+            <li><a href="#蜜罐变量">蜜罐变量</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#0x04-实战一份可改造的-zz_anticheatrpy">0x04 实战：一份可改造的 <code>zz_anticheat.rpy</code></a></li>
+    <li><a href="#主要参考">主要参考</a></li>
+  </ul>
+</nav></div>
+            </div><div class="content" id="content"><p>在开始前，需要提醒的是，这个系列并不真的是从<strong>入门</strong>开始，而是作为对于《 DDLC Mod 开发指南》之后的提升篇，涉及到对于 Ren&rsquo;Py 的底层逻辑与代码改动，需要一定的 Ren&rsquo;Py 开发经验与 Python 基础。对于初入者，本系列将不会对入门 Ren&rsquo;Py 与 Mod 开发有任何的帮助，您应该在阅读《 DDLC Mod 开发指南》后阅读本系列。本系列旨在通过对 Ren&rsquo;Py 底层代码的解读与介绍为想要提升自己的编程能力的人提供帮助。</p>
+<p>同时需要注意的是，本栏目将以 Ren&rsquo;Py 7.6.1 的源码作为基础。</p>
+<p>本文假定您已经阅读过本系列第一篇文章。如果没有，您可以在前往阅读：<a href="../renpy-tutorial-1" rel="">Ren&rsquo;Py从入门到入土：游戏生命周期</a></p>
+<p>文中涉及的解包、修改存档等操作，仅用于<strong>自己开发的游戏</strong>或获得明确授权的测试。</p>
+<hr>
+<p>欢迎来到系列的第二章：作弊与反作弊。</p>
+<p>在上一章中，我们了解了 Ren&rsquo;Py 游戏基本的游戏生命周期：游戏如何从 <code>*.py</code> 启动，如何读取 <code>environment.txt</code>，如何准备参数，如何加载 <code>rpe</code> 与 <code>rpa</code>，如何读取 <code>rpy</code> / <code>rpyc</code>，如何初始化存档令牌，如何进入 <code>_start</code>、<code>_invoke_main_menu</code>，最后如何退出。</p>
+<p>我们会发现在 Ren&rsquo;Py 中其实内置了一些功能，例如脚本锁（lock）。上一章，我们是从开发者的视角看这些流程的。而在这一章中，我们将从同时从玩家的视角出发。所有反作弊逻辑将会从”正“”反“两个部分讲解。”正“聚焦加固游戏反作弊，”反“聚焦对抗反作弊。</p>
+<p>本章将从 Ren&rsquo;Py 底层运行逻辑对游戏的反作弊功能进行介绍与实操，便于模组创作者选择加固自己的模组，也能让玩家更好的 anti-anticheat。</p>
+<div class="details admonition note open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M441 58.9L453.1 71c9.4 9.4 9.4 24.6 0 33.9L424 134.1 377.9 88 407 58.9c9.4-9.4 24.6-9.4 33.9 0zM209.8 256.2L344 121.9 390.1 168 255.8 302.2c-2.9 2.9-6.5 5-10.4 6.1l-58.5 16.7 16.7-58.5c1.1-3.9 3.2-7.5 6.1-10.4zM373.1 25L175.8 222.2c-8.7 8.7-15 19.4-18.3 31.1l-28.6 100c-2.4 8.4-.1 17.4 6.1 23.6s15.2 8.5 23.6 6.1l100-28.6c11.8-3.4 22.5-9.7 31.1-18.3L487 138.9c28.1-28.1 28.1-73.7 0-101.8L474.9 25C446.8-3.1 401.2-3.1 373.1 25zM88 64C39.4 64 0 103.4 0 152L0 424c0 48.6 39.4 88 88 88l272 0c48.6 0 88-39.4 88-88l0-112c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 112c0 22.1-17.9 40-40 40L88 464c-22.1 0-40-17.9-40-40l0-272c0-22.1 17.9-40 40-40l112 0c13.3 0 24-10.7 24-24s-10.7-24-24-24L88 64z"/></svg>注意<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><p>这一章的目的并非将玩家当作“敌人”对待，而是防止玩家在生命周期的某个节点让程序做了计划外的代码。</p>
+<p>同样地，反作弊的目的是在同一个节点上，让这件修改程序变难，或者让修改可以被游戏自身发现。</p></div>
+    </div>
+</div><h2 id="视觉小说里的作弊"><a href="#%e8%a7%86%e8%a7%89%e5%b0%8f%e8%af%b4%e9%87%8c%e7%9a%84%e4%bd%9c%e5%bc%8a" class="header-mark" aria-labelledby="loveit-heading-ce568facba246eaff8f88a495bd2524788158c7ac6d5ce734a16312b004aea55"></a><span id="loveit-heading-ce568facba246eaff8f88a495bd2524788158c7ac6d5ce734a16312b004aea55">视觉小说里的“作弊”？</span></h2>
+<p>在视觉小说里的“作弊”和动作游戏里的自瞄、透视这些对游戏平衡或可玩性造成大大破坏的行为不太一样。而在视觉小说中，玩家想做的事情通常很朴素：</p>
+<ul>
+<li>跳过漫长的前置条件，直接看到隐藏剧情、真结局；</li>
+<li>快速解锁 CG；</li>
+<li>修改好感度；</li>
+<li>跳过开场、标题画面，或者让游戏一启动就自动读某个存档；</li>
+<li>修改、复制、分享别人的存档。</li>
+</ul>
+<p>Ren&rsquo;Py 恰好是对这些需求“友好型”的引擎：</p>
+<ul>
+<li>Python 解释性语言注定无法做到 C++ 原生编译反汇编的高门槛；</li>
+<li>存档利用 pickle 对数据进行简单的序列化；</li>
+<li>RPA 只对数据进行压缩混淆，根据文件头很容易反混淆；</li>
+<li>引擎内置开发者控制台；</li>
+<li>社区 unrpyc、unrpa、UnRen 工具链的多样。</li>
+</ul>
+<hr>
+<h2 id="在开始之前你真的需要反作弊吗"><a href="#%e5%9c%a8%e5%bc%80%e5%a7%8b%e4%b9%8b%e5%89%8d%e4%bd%a0%e7%9c%9f%e7%9a%84%e9%9c%80%e8%a6%81%e5%8f%8d%e4%bd%9c%e5%bc%8a%e5%90%97" class="header-mark" aria-labelledby="loveit-heading-c8b08a8c3c4b3d159e2fe7ac156ce28e7b3764ccea1993c844d46eb5ba877483"></a><span id="loveit-heading-c8b08a8c3c4b3d159e2fe7ac156ce28e7b3764ccea1993c844d46eb5ba877483">在开始之前：你真的需要反作弊吗？</span></h2>
+<p>在写任何一行反作弊代码之前，先思考下面三个问题：</p>
+<ol>
+<li><strong>保护什么？</strong> 是隐藏剧情？避免自己创作的 CG 被解包利用？玩家的存档安全？还是创造一个解谜类的游戏不希望玩家通过查看源代码的方式跳关？</li>
+<li><strong>目的是为了防住谁？</strong> 是只想查看隐藏 CG 的普通玩家，还是会解包、反编译的进阶玩家？</li>
+<li><strong>代价是什么？</strong> 任何防御都会增加开发难度。错误的、低质的防御机制可能误伤正常玩家，造成体验的下降，影响性能。</li>
+</ol>
+<p>不同目标的防御价值也完全不同。例如：“画廊”本质上是体验设计，提高门槛提醒玩家“你不应这么做”便足以。</p>
+<p>另一个方面想，只要 CG 文件在客户端，任何人想拿都能拿走，用机器码加密再租个服务器随时签发解密密钥，除了徒劳增加成本以及恶心玩家以外没有任何意义。</p>
+<h2 id="0x01进攻与防守"><a href="#0x01%e8%bf%9b%e6%94%bb%e4%b8%8e%e9%98%b2%e5%ae%88" class="header-mark" aria-labelledby="loveit-heading-58817ee3b7ce292345d0dcb9a3c022fa8ed5610dcba593f88abf404db234f42d"></a><span id="loveit-heading-58817ee3b7ce292345d0dcb9a3c022fa8ed5610dcba593f88abf404db234f42d">0x01：进攻与防守。</span></h2>
+<p>在 DDLC 中，Team Salvato 本身实现了自己的反作弊功能，其通过对比存档中的<code>anticheat</code>与<code>persistent.anticheat</code>的值是否一致判断玩家是否试图作弊，并且会拒绝读取这个存档。然而这个反作弊功能极其鸡肋，只能针对在替换了存档却没有一同替换<code>persistent</code>文件的情况，因此实际上这个反作弊功能与随之附上的彩蛋很少被触发。</p>
+<p>而作弊的手段远不止于此，将上一章的生命周期列出可以被利用的攻击环节可以做成下表：</p>
+<div class="table-wrapper" tabindex="0">
+  <table>
+    <thead>
+      <tr><th class="table-col-wide table-head-keep">生命周期节点</th><th class="table-col-wide table-head-keep">作弊思路</th><th class="table-col-wide table-head-keep">可以布防的位置</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>启动：<code>environment.<wbr>txt</code>、传参</td>
+        <td>利用 <code>environment.<wbr>txt</code> 跳过开场、标题、自动读档、注入环境变量；用自带 Python 绕过 exe 传参</td>
+        <td>不信任环境变量与参数；不依赖它们做关键判断</td>
+      </tr>
+      <tr>
+        <td>早期初始化：<code class="nowrap">.rpe</code>、<code class="nowrap">.rpa</code></td>
+        <td>利用 <code class="nowrap">.rpe</code> 的特性在启动早期执行 <code class="nowrap">autorun.py</code>；解包 <code class="nowrap">.rpa</code> 提取资源</td>
+        <td>禁止载入 <code class="nowrap">.rpe</code>；自定义 Archive Handler 提高工具门槛</td>
+      </tr>
+      <tr>
+        <td>脚本读取：<code class="nowrap">.rpy</code> / <code class="nowrap">.rpyc</code>、<code class="nowrap">lock.txt</code></td>
+        <td>反编译 <code class="nowrap">.rpyc</code>，改条件、改跳转；保留旧 <code class="nowrap">.rpyc</code> 恢复旧逻辑</td>
+        <td>只发布 <code class="nowrap">.rpyc</code>；清理孤立 <code class="nowrap">.rpyc</code>；<code class="nowrap">lock.txt</code>；脚本完整性自检</td>
+      </tr>
+      <tr>
+        <td>运行时：控制台、<code class="nowrap">--warp</code>、回滚</td>
+        <td>开发者控制台直接改变量、跳 label；<code class="nowrap">--warp</code> 跳行；利用回滚改选</td>
+        <td>关闭 <code>config.<wbr>developer</code> / <code>config.<wbr>console</code>；移除控制台键位；参数检查；合理使用回滚控制</td>
+      </tr>
+      <tr>
+        <td>存档与持久化：<code class="nowrap">.save</code>、<code class="nowrap">persistent</code></td>
+        <td>改 pickle 存档、改 <code class="nowrap">persistent</code> 解锁、复制他人存档</td>
+        <td>存档不变量校验、封签、蜜罐；存档令牌</td>
+      </tr>
+      <tr>
+        <td>内存</td>
+        <td>Cheat Engine 扫描并修改数值</td>
+        <td>派生值/校验值、关键时刻自检；接受客户端不可信的现实 <del>（都改内存了你就认了吧）</del></td>
+      </tr>
+    </tbody>
+  </table>
+</div><hr>
+<h2 id="0x02-进攻沿生命周期找入口"><a href="#0x02-%e8%bf%9b%e6%94%bb%e6%b2%bf%e7%94%9f%e5%91%bd%e5%91%a8%e6%9c%9f%e6%89%be%e5%85%a5%e5%8f%a3" class="header-mark" aria-labelledby="loveit-heading-de00c63520259bb7847d12f44fecf47c6f0b8e61da781444e92b13404479fb60"></a><span id="loveit-heading-de00c63520259bb7847d12f44fecf47c6f0b8e61da781444e92b13404479fb60">0x02 进攻：沿生命周期找入口</span></h2>
+<h3 id="2x01-启动阶段environmenttxt参数与自带的-python"><a href="#2x01-%e5%90%af%e5%8a%a8%e9%98%b6%e6%ae%b5environmenttxt%e5%8f%82%e6%95%b0%e4%b8%8e%e8%87%aa%e5%b8%a6%e7%9a%84-python" class="header-mark" aria-labelledby="loveit-heading-8e72cc88e7287097c6e1bad16d6ea896630982ac44e0536bf190952b4fd21e8c"></a><span id="loveit-heading-8e72cc88e7287097c6e1bad16d6ea896630982ac44e0536bf190952b4fd21e8c">2x01 启动阶段：<code>environment.txt</code>、参数与自带的 Python</span></h3>
+<h4 id="environmenttxt"><a href="#environmenttxt" class="header-mark" aria-labelledby="loveit-heading-73a84c50af269e2a887d5c3c69e574e996d48fc282703e5b5459d389311f200c"></a><span id="loveit-heading-73a84c50af269e2a887d5c3c69e574e996d48fc282703e5b5459d389311f200c"><code>environment.txt</code></span></h4>
+<p>上一章中，我们提到<code>renpy.bootstrap.bootstrap</code> 在启动时做的第一件事就是在 Ren&rsquo;Py 目录（<code>renpy.exe</code> / <code>renpy.py</code> 所在目录，通常就是发行版根目录）寻找 <code>environment.txt</code>：如果存在，就把它当作 Python 文件执行，并把执行后命名空间里的变量同步进 <code>os.environ</code>。官方文档中也提到 Ren&rsquo;Py 会在启动时读取 Ren&rsquo;Py 目录下的 <code>environment.txt</code>，其中的值会作为环境变量的默认值。</p>
+<p>这意味着，只要在游戏根目录中放一个这样的文件：</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-python">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="python"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-python" data-lang="python"><span class="line"><span class="cl"><span class="c1"># environment.txt（与 renpy.exe 同级）</span>
+</span></span><span class="line"><span class="cl"><span class="n">RENPY_SKIP_SPLASHSCREEN</span> <span class="o">=</span> <span class="s2">&#34;1&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="n">RENPY_SKIP_MAIN_MENU</span> <span class="o">=</span> <span class="s2">&#34;1&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="n">RENPY_AUTO_LOAD</span> <span class="o">=</span> <span class="s2">&#34;1-1&#34;</span></span></span></code></pre></div></div>
+<p>就能让游戏跳过开场、跳过主菜单，在启动时自动读取 <code>1-1</code> 号存档而无需修改游戏本体。</p>
+<div class="details admonition tip open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 384 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M296.5 291.1C321 265.2 336 230.4 336 192 336 112.5 271.5 48 192 48S48 112.5 48 192c0 38.4 15 73.2 39.5 99.1 21.3 22.4 44.9 54 53.3 92.9l102.4 0c8.4-39 32-70.5 53.3-92.9zm34.8 33C307.7 349 288 379.4 288 413.7l0 18.3c0 44.2-35.8 80-80 80l-32 0c-44.2 0-80-35.8-80-80l0-18.3C96 379.4 76.3 349 52.7 324.1 20 289.7 0 243.2 0 192 0 86 86 0 192 0S384 86 384 192c0 51.2-20 97.7-52.7 132.1zM144 184c0 13.3-10.7 24-24 24s-24-10.7-24-24c0-48.6 39.4-88 88-88 13.3 0 24 10.7 24 24s-10.7 24-24 24c-22.1 0-40 17.9-40 40z"/></svg>提示<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><p><code>RENPY_SEARCHPATH</code> 可以追加搜索路径（其会进入 <code>config.searchpath</code>，影响 <code>rpe</code> 与 <code>rpa</code> 的加载），<code>RENPY_PATH_TO_SAVES</code> 可以改写存档目录，<code>RENPY_TIMEWARP</code> 可以加速或减慢游戏内的时间。对于带限时选项、按时长判定的事件，这些变量都可以被利用。</p></div>
+    </div>
+</div><p>更值得注意的是：<code>environment.txt</code> 是<strong>被当作 Python 执行的</strong>。也就是说，它本身就是一个可以在游戏启动阶段执行任意代码的入口。因此，我们可以加以利用：</p>
+<ul>
+<li>利用 <code>environment.txt</code> 设计隐藏内容的进入；</li>
+<li>不要把任何密钥、验证逻辑或“是否正版”的判断放在环境变量里。</li>
+</ul>
+<h4 id="参数传递"><a href="#%e5%8f%82%e6%95%b0%e4%bc%a0%e9%80%92" class="header-mark" aria-labelledby="loveit-heading-a2c41f8e6808815419175ffcddec70cb699bed5f998279d1b29ca4e0ddd012f2"></a><span id="loveit-heading-a2c41f8e6808815419175ffcddec70cb699bed5f998279d1b29ca4e0ddd012f2">参数传递</span></h4>
+<p>再看命令行。位置参数依次是 <code>basedir</code> 与 <code>command</code>；内置命令有 <code>run</code>、<code>lint</code>、<code>compile</code>、<code>rmpersistent</code>、<code>quit</code>，游戏还可以通过 <code>renpy.arguments.register_command()</code> 注册自己的命令。全局选项包括 <code>--savedir</code>、<code>--trace</code>、<code>--version</code>、<code>--compile</code>、<code>--keep-orphan-rpyc</code>、<code>--safe-mode</code> 等；<code>run</code> 命令还接受 <code>--warp &lt;filename:linenumber&gt;</code>，可以直接跳到指定文件、指定行处；</p>
+<div class="details admonition note open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M441 58.9L453.1 71c9.4 9.4 9.4 24.6 0 33.9L424 134.1 377.9 88 407 58.9c9.4-9.4 24.6-9.4 33.9 0zM209.8 256.2L344 121.9 390.1 168 255.8 302.2c-2.9 2.9-6.5 5-10.4 6.1l-58.5 16.7 16.7-58.5c1.1-3.9 3.2-7.5 6.1-10.4zM373.1 25L175.8 222.2c-8.7 8.7-15 19.4-18.3 31.1l-28.6 100c-2.4 8.4-.1 17.4 6.1 23.6s15.2 8.5 23.6 6.1l100-28.6c11.8-3.4 22.5-9.7 31.1-18.3L487 138.9c28.1-28.1 28.1-73.7 0-101.8L474.9 25C446.8-3.1 401.2-3.1 373.1 25zM88 64C39.4 64 0 103.4 0 152L0 424c0 48.6 39.4 88 88 88l272 0c48.6 0 88-39.4 88-88l0-112c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 112c0 22.1-17.9 40-40 40L88 464c-22.1 0-40-17.9-40-40l0-272c0-22.1 17.9-40 40-40l112 0c13.3 0 24-10.7 24-24s-10.7-24-24-24L88 64z"/></svg>注意<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><p><code>--warp</code> 要求 <code>config.developer</code> 为真才会生效。</p>
+<p>上一章中提到，<code>renpy.exe</code> 并不会把它接收到的参数转发给 Python 可执行文件，因此要把参数传给 Ren&rsquo;Py，需要绕开 exe，直接用 <code>lib/</code> 下对应平台的 Python 执行根目录的启动 <code>.py</code>，再传入 <code>basedir</code>、<code>command</code> 与选项。</p></div>
+    </div>
+</div><h3 id="2x02-资源与脚本rperparpyc"><a href="#2x02-%e8%b5%84%e6%ba%90%e4%b8%8e%e8%84%9a%e6%9c%acrperparpyc" class="header-mark" aria-labelledby="loveit-heading-25fc726e455993522494594053ea99a3f9ddcb0ca7d529a2851fb433c282dbda"></a><span id="loveit-heading-25fc726e455993522494594053ea99a3f9ddcb0ca7d529a2851fb433c282dbda">2x02 资源与脚本：<code>.rpe</code>、<code>.rpa</code>、<code>.rpyc</code></span></h3>
+<h4 id="rpeearly-init-执行的扩展包"><a href="#rpeearly-init-%e6%89%a7%e8%a1%8c%e7%9a%84%e6%89%a9%e5%b1%95%e5%8c%85" class="header-mark" aria-labelledby="loveit-heading-fb3bf30961f10e8938c8406c1edda1829e83723f64dcfdd9b8bad4e59df00df1"></a><span id="loveit-heading-fb3bf30961f10e8938c8406c1edda1829e83723f64dcfdd9b8bad4e59df00df1"><code>.rpe</code>：Early Init 执行的扩展包</span></h4>
+<p>在 <code>renpy/main.py</code> 的 Early Init 阶段，Ren&rsquo;Py 会遍历 <code>config.searchpath</code>（包括 <code>gamedir</code>、<code>common</code>，以及 <code>RENPY_SEARCHPATH</code> 追加的目录），对每个 <code>.rpe</code> 文件调用 <code>load_rpe()</code>：</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-python">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="python"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-python" data-lang="python"><span class="line"><span class="cl"><span class="k">def</span> <span class="nf">load_rpe</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span> <span class="k">as</span> <span class="n">zfn</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">        <span class="n">autorun</span> <span class="o">=</span> <span class="n">zfn</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&#34;autorun.py&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="n">fn</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">        <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">fn</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="n">exec</span><span class="p">(</span><span class="n">autorun</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;__file__&#39;</span><span class="p">:</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="s2">&#34;autorun.py&#34;</span><span class="p">)})</span></span></span></code></pre></div></div>
+<p><code>.rpe</code> 是一个 zip 包，里面必须有 <code>autorun.py</code>。这段代码会在加载脚本之前、在游戏进程里执行。也就是说，只要把一个 <code>xxx.rpe</code> 放进 <code>game/</code>，就能在 <code>config.developer</code> 还是默认值的时候抢先执行任意 Python。到了这一步，后面所有运行时检查都只是摆设。</p>
+<h4 id="rpa简单的反混淆"><a href="#rpa%e7%ae%80%e5%8d%95%e7%9a%84%e5%8f%8d%e6%b7%b7%e6%b7%86" class="header-mark" aria-labelledby="loveit-heading-939f192a8ebed7169f5c53a69d14241f2a0677a21890e82800041d01becac9b7"></a><span id="loveit-heading-939f192a8ebed7169f5c53a69d14241f2a0677a21890e82800041d01becac9b7"><code>.rpa</code>：简单的反混淆</span></h4>
+<p><code>.rpa</code> 是 Ren&rsquo;Py 的归档格式，分为 v1、v2、v3。Ren&rsquo;Py 通过文件头判断版本；结合 <code>renpy/loader.py</code>：</p>
+<ul>
+<li>v1：使用 zlib 流作为头部，这里不展开；</li>
+<li>v2：文件头是 <code>RPA-2.0 &lt;16 位十六进制偏移&gt;</code>，从偏移处读取 zlib 压缩的 pickle 索引；</li>
+<li>v3：文件头是 <code>RPA-3.0 &lt;16 位十六进制偏移&gt; &lt;8 位十六进制 key&gt;</code>，同样从偏移处读取 zlib 压缩的 pickle 索引，但索引里每个条目的 <code>offset</code> 与 <code>dlen</code> 都与 key 做了异或。</li>
+</ul>
+<p>key 明文写在文件头里，v3 的 <code>read_index()</code> 本身也是从文件头读出 <code>key</code>，再把索引里的偏移和长度异或回来。</p>
+<p>因此，下面这几行就能读出 v3 归档的索引：</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-python">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="python"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-python" data-lang="python"><span class="line"><span class="cl"><span class="c1"># 仅用于理解 RPA v3 的结构</span>
+</span></span><span class="line"><span class="cl"><span class="kn">import</span> <span class="nn">pickle</span><span class="o">,</span> <span class="nn">zlib</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">def</span> <span class="nf">rpa3_index</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">&#34;rb&#34;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">        <span class="n">head</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="k">assert</span> <span class="n">head</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&#34;RPA-3.0 &#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="n">offset</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">head</span><span class="p">[</span><span class="mi">8</span><span class="p">:</span><span class="mi">24</span><span class="p">],</span> <span class="mi">16</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="n">key</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">head</span><span class="p">[</span><span class="mi">25</span><span class="p">:</span><span class="mi">33</span><span class="p">],</span> <span class="mi">16</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="n">index</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">zlib</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()))</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">name</span><span class="p">:</span> <span class="p">[(</span><span class="n">o</span> <span class="o">^</span> <span class="n">key</span><span class="p">,</span> <span class="n">n</span> <span class="o">^</span> <span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">entries</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span></span></span></code></pre></div></div>
+<p>以此为基础，社区里的 <code>unrpa</code>、<code>rpatool</code> 以及 UnRen 之类的脚本可以把归档里的文件成批取出来，甚至不需要知道游戏的任何密码。</p>
+<div class="details admonition tip open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 384 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M296.5 291.1C321 265.2 336 230.4 336 192 336 112.5 271.5 48 192 48S48 112.5 48 192c0 38.4 15 73.2 39.5 99.1 21.3 22.4 44.9 54 53.3 92.9l102.4 0c8.4-39 32-70.5 53.3-92.9zm34.8 33C307.7 349 288 379.4 288 413.7l0 18.3c0 44.2-35.8 80-80 80l-32 0c-44.2 0-80-35.8-80-80l0-18.3C96 379.4 76.3 349 52.7 324.1 20 289.7 0 243.2 0 192 0 86 86 0 192 0S384 86 384 192c0 51.2-20 97.7-52.7 132.1zM144 184c0 13.3-10.7 24-24 24s-24-10.7-24-24c0-48.6 39.4-88 88-88 13.3 0 24 10.7 24 24s-10.7 24-24 24c-22.1 0-40 17.9-40 40z"/></svg>提示<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><p>即使开发者修改了 Archive Handler，Ren&rsquo;Py 本身的代码也并不会被加密，因此在游戏根目录的<code>renpy</code>文件夹下可以轻松地获取修改后的 Archive Handler。</p></div>
+    </div>
+</div><h4 id="rpyc-与-rpy反编译与重打包"><a href="#rpyc-%e4%b8%8e-rpy%e5%8f%8d%e7%bc%96%e8%af%91%e4%b8%8e%e9%87%8d%e6%89%93%e5%8c%85" class="header-mark" aria-labelledby="loveit-heading-aff833a487c34a210a02b1c16d80013272e0bf5e6f127645fd5f0c8ceef8ee69"></a><span id="loveit-heading-aff833a487c34a210a02b1c16d80013272e0bf5e6f127645fd5f0c8ceef8ee69"><code>.rpyc</code> 与 <code>.rpy</code>：反编译与重打包</span></h4>
+<p><code>renpy/script.py</code> 的 <code>load_script()</code> 是这样读取脚本的：</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-python">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="python"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-python" data-lang="python"><span class="line"><span class="cl"><span class="bp">self</span><span class="o">.</span><span class="n">load_appropriate_file</span><span class="p">(</span><span class="s2">&#34;.rpyc&#34;</span><span class="p">,</span> <span class="p">[</span> <span class="s2">&#34;_ren.py&#34;</span><span class="p">,</span> <span class="s2">&#34;.rpy&#34;</span> <span class="p">],</span> <span class="nb">dir</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">initcode</span><span class="p">)</span></span></span></code></pre></div></div>
+<p>也就是说，<code>.rpyc</code> 优先于 <code>_ren.py</code> 与 <code>.rpy</code>。发布版通常只带编译后的 <code>.rpyc</code>，但通过社区工具（如 unrpyc，或 UnRen 脚本里集成的反编译流程），我们可以把它还原成接近原始的 <code>.rpy</code>。拿到 <code>.rpy</code> 之后，玩家可以改任意条件：</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-renpy">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="renpy"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl"># 原本
+</span></span><span class="line"><span class="cl">if trust &gt;= 80 and cleared_chapter_3:
+</span></span><span class="line"><span class="cl">    jump true_ending
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"># 被改后
+</span></span><span class="line"><span class="cl">jump true_ending</span></span></code></pre></div></div>
+<p>然后用对应版本的 Ren&rsquo;Py 重新编译，把新的 <code>.rpyc</code> 放回去（因为 <code>.rpyc</code> 优先，甚至不需要删掉原来的 <code>.rpy</code>）。这就是“一键解包”之后最常见的一类作弊：对逻辑进行修改。</p>
+<h3 id="2x03-运行阶段控制台--warp"><a href="#2x03-%e8%bf%90%e8%a1%8c%e9%98%b6%e6%ae%b5%e6%8e%a7%e5%88%b6%e5%8f%b0--warp" class="header-mark" aria-labelledby="loveit-heading-0e8fcb8b2b1875b3512db8262a8b319e42fabae93928d4906abc4afd37e020d6"></a><span id="loveit-heading-0e8fcb8b2b1875b3512db8262a8b319e42fabae93928d4906abc4afd37e020d6">2x03 运行阶段：控制台、<code>--warp</code></span></h3>
+<p>开发者模式是 Ren&rsquo;Py 给开发者准备的便携工具。当 <code>config.developer</code> 为真时：</p>
+<ul>
+<li><strong>Shift+O</strong> 打开交互式控制台，可以执行 Ren&rsquo;Py 语句和 Python，改变量、调用函数、跳转 label；</li>
+<li><strong>Shift+D</strong> 打开开发者菜单；</li>
+<li><strong>Shift+R</strong> 保存并重新加载脚本；</li>
+<li><strong>Shift+I</strong> 检查鼠标下的可显示对象与样式。</li>
+</ul>
+<p>对开发者来说，最危险的是控制台。玩家可以通过控制台随意地操控游戏。</p>
+<p>控制台本质上就是一个可以随时运行的<code>.rpy</code>脚本。因此，游戏进程可以做的，控制台都能做。在控制台中，一样可以修改 <code>persistent</code>、把 <code>trust</code> 设成 100、调用 <code>renpy.jump(&quot;true_ending&quot;)</code>、执行任意 Python。</p>
+<p>如果发布版因为测试疏忽留下了 <code>config.developer = True</code> 或 <code>config.console = True</code>，或者玩家通过解包/改脚本/放入 <code>.rpe</code> 把开关打开了，那么后面所有基于变量的防御都无从谈起。</p>
+<p><code>--warp</code> 可以在 <code>config.developer</code> 为真的前提下，它会让游戏尝试执行一条通往指定 <code>filename:line</code> 的路径，直接跳到那里。</p>
+<h3 id="2x04-存档与持久化pickle-是把双刃剑"><a href="#2x04-%e5%ad%98%e6%a1%a3%e4%b8%8e%e6%8c%81%e4%b9%85%e5%8c%96pickle-%e6%98%af%e6%8a%8a%e5%8f%8c%e5%88%83%e5%89%91" class="header-mark" aria-labelledby="loveit-heading-22cf5d2088a226561391c918bdc34f8f762a6fa0348c713a12a2721694e6e05c"></a><span id="loveit-heading-22cf5d2088a226561391c918bdc34f8f762a6fa0348c713a12a2721694e6e05c">2x04 存档与持久化：pickle 是把双刃剑</span></h3>
+<p>存档文件（例如 <code>1-1.save</code>）本质上是一个 zip。以 7.6.1 的 <code>renpy/loadsave.py</code> 为例，写入时包含：</p>
+<ul>
+<li><code>log</code>：pickle 序列化后的游戏状态；</li>
+<li><code>json</code>：元数据（存档名、Ren&rsquo;Py 版本、<code>config.version</code>、<code>_game_runtime</code>、创建时间等）；</li>
+<li><code>screenshot.png</code>：缩略图；</li>
+<li><code>extra_info</code>：额外的存档名信息；</li>
+<li><code>renpy_version</code>：Ren&rsquo;Py 版本；</li>
+<li><code>signatures</code>：存档令牌的签名。</li>
+</ul>
+<p>游戏状态用 pickle 保存，这意味着它是 Python 的序列化数据，这带来了两类可能：</p>
+<ol>
+<li><strong>改自己机器上的存档</strong>。利用 Ren&rsquo;Py 存档编辑器，可以解析 <code>log</code>，修改好感度、flag、章节数。</li>
+<li><strong>改别人的存档再发给别人</strong>。Ren&rsquo;Py 的存档和 <code>persistent</code> 文件使用 pickle，意味着可以在 Ren&rsquo;Py 加载存档过程中执行任意代码。</li>
+</ol>
+<p><code>persistent</code> 文件同样用 pickle 保存，位于存档目录下，用来跨存档保存数据。例如：解锁的画廊、听过的音乐、已读文本等。</p>
+<p>玩家可以直接编辑 <code>persistent</code> 来伪造解锁，也可以用 <code>--savedir</code> 换一个存档目录，或者用 <code>rmpersistent</code> 命令清空它。</p>
+<h3 id="2x05-内存层cheat-engine"><a href="#2x05-%e5%86%85%e5%ad%98%e5%b1%82cheat-engine" class="header-mark" aria-labelledby="loveit-heading-501001d31a360982079e0f9942e20a4a17531bdbc094eb5fbe06adb1b273a9ae"></a><span id="loveit-heading-501001d31a360982079e0f9942e20a4a17531bdbc094eb5fbe06adb1b273a9ae">2x05 内存层：Cheat Engine</span></h3>
+<p>再往下就是进程内存。所有游戏状态最终都在 Ren&rsquo;Py（也就是 Python）进程的堆里：整数、字符串、列表、字典、对象。Cheat Engine 一类工具可以扫描、定位并改写这些数值；对 Python 进程来说，这比直接改存档更“万能”，因为它改的是运行中的状态，不经过任何文件格式。</p>
+<p>在单机 Ren&rsquo;Py 游戏里，内存修改基本无法从引擎层面根治。</p>
+<hr>
+<h2 id="0x03-防守在同一节点布防"><a href="#0x03-%e9%98%b2%e5%ae%88%e5%9c%a8%e5%90%8c%e4%b8%80%e8%8a%82%e7%82%b9%e5%b8%83%e9%98%b2" class="header-mark" aria-labelledby="loveit-heading-4f7036d323afe5ce79bdd42fe35bbf5d34379f7a5cb945ef4d0d19d695036cae"></a><span id="loveit-heading-4f7036d323afe5ce79bdd42fe35bbf5d34379f7a5cb945ef4d0d19d695036cae">0x03 防守：在同一节点布防</span></h2>
+<h3 id="3x01-发布卫生关闭开发者模式"><a href="#3x01-%e5%8f%91%e5%b8%83%e5%8d%ab%e7%94%9f%e5%85%b3%e9%97%ad%e5%bc%80%e5%8f%91%e8%80%85%e6%a8%a1%e5%bc%8f" class="header-mark" aria-labelledby="loveit-heading-22ab1a0f3e191f3338a5d256a60874210868bf3944b299a446318214045620c4"></a><span id="loveit-heading-22ab1a0f3e191f3338a5d256a60874210868bf3944b299a446318214045620c4">3x01 发布卫生：关闭开发者模式</span></h3>
+<p>这是性价比最高的一步，却也是最常被忽略的一步。</p>
+<h4 id="显式关闭开发入口"><a href="#%e6%98%be%e5%bc%8f%e5%85%b3%e9%97%ad%e5%bc%80%e5%8f%91%e5%85%a5%e5%8f%a3" class="header-mark" aria-labelledby="loveit-heading-aec72b3e911cf80e1fd0f725c2dd38baf884910d37156f53f1a1935e663383f9"></a><span id="loveit-heading-aec72b3e911cf80e1fd0f725c2dd38baf884910d37156f53f1a1935e663383f9">显式关闭开发入口</span></h4>
+<p>不要依赖 <code>config.developer = &quot;auto&quot;</code> 在打包后自动变成 <code>False</code>，<code>&quot;auto&quot;</code>时常抽风导致在不该开启开发者模式的时候开启。</p>
+<p>在脚本中里放一个低优先级的“发布收尾”文件（例如 <code>game/zz_anticheat.rpy</code>），在 <code>init 999</code> 里显式关掉：</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-renpy">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="renpy"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">init 999 python:
+</span></span><span class="line"><span class="cl">    config.developer = False
+</span></span><span class="line"><span class="cl">    config.console = False
+</span></span><span class="line"><span class="cl">    config.keymap[&#34;console&#34;] = []</span></span></code></pre></div></div>
+<div class="details admonition tip open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 384 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M296.5 291.1C321 265.2 336 230.4 336 192 336 112.5 271.5 48 192 48S48 112.5 48 192c0 38.4 15 73.2 39.5 99.1 21.3 22.4 44.9 54 53.3 92.9l102.4 0c8.4-39 32-70.5 53.3-92.9zm34.8 33C307.7 349 288 379.4 288 413.7l0 18.3c0 44.2-35.8 80-80 80l-32 0c-44.2 0-80-35.8-80-80l0-18.3C96 379.4 76.3 349 52.7 324.1 20 289.7 0 243.2 0 192 0 86 86 0 192 0S384 86 384 192c0 51.2-20 97.7-52.7 132.1zM144 184c0 13.3-10.7 24-24 24s-24-10.7-24-24c0-48.6 39.4-88 88-88 13.3 0 24 10.7 24 24s-10.7 24-24 24c-22.1 0-40 17.9-40 40z"/></svg>为什么是 `init 999`？<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><code>config.console</code> 在 <code>00console.rpy</code> 里在 -1500 中定义的，实例在 1701 创建的。因此，把关闭动作放在 999，即可以保证它晚于所有游戏脚本的常规 init，又可以让它早于控制台实例的创建。</div>
+    </div>
+</div>
+<p><code>config.keymap[&quot;console&quot;] = []</code> 通过清空快捷键的方式阻止开启控制台。</p>
+<h4 id="只发布编译产物清理孤立文件"><a href="#%e5%8f%aa%e5%8f%91%e5%b8%83%e7%bc%96%e8%af%91%e4%ba%a7%e7%89%a9%e6%b8%85%e7%90%86%e5%ad%a4%e7%ab%8b%e6%96%87%e4%bb%b6" class="header-mark" aria-labelledby="loveit-heading-dcc1af7b265e37450a467d4ed148d76f807d1755a0a9ec286234ff58c74e6836"></a><span id="loveit-heading-dcc1af7b265e37450a467d4ed148d76f807d1755a0a9ec286234ff58c74e6836">只发布编译产物，清理孤立文件</span></h4>
+<ul>
+<li>用 Ren&rsquo;Py 启动器的“构建发行版”流程发布，不要直接把项目目录压缩发出去；</li>
+<li>确认发布包里的 <code>game/</code> 只有 <code>.rpyc</code> 等编译产物，没有 <code>.rpy</code>、<code>_ren.py</code>、<code>.rpym</code> 源码；</li>
+<li>编译时留意 <code>--keep-orphan-rpyc</code>：它会保留那些已经没有对应 <code>.rpy</code> 的旧 <code>.rpyc</code>。如果你删过剧情文件、旧脚本又恰好带有解锁逻辑，它可能继续被加载。不要在不清楚后果的情况下把它带进发布流程；</li>
+<li>发布前解压自己的发行包，确认 <code>game/</code> 里没有测试脚本、调试命令注册、<code>environment.txt</code>。</li>
+</ul>
+<h3 id="3x02-资源与脚本提高解包和改写的成本"><a href="#3x02-%e8%b5%84%e6%ba%90%e4%b8%8e%e8%84%9a%e6%9c%ac%e6%8f%90%e9%ab%98%e8%a7%a3%e5%8c%85%e5%92%8c%e6%94%b9%e5%86%99%e7%9a%84%e6%88%90%e6%9c%ac" class="header-mark" aria-labelledby="loveit-heading-e5953f92da0e72dbecf5cfc539e7702d54692c2561cd8901039146e309e4df48"></a><span id="loveit-heading-e5953f92da0e72dbecf5cfc539e7702d54692c2561cd8901039146e309e4df48">3x02 资源与脚本：提高解包和改写的成本</span></h3>
+<h4 id="禁止加载rpe"><a href="#%e7%a6%81%e6%ad%a2%e5%8a%a0%e8%bd%bdrpe" class="header-mark" aria-labelledby="loveit-heading-12ed2e47f78c2b26709dba3d6cbd4c804f70d11388efe12430fe69f198164dba"></a><span id="loveit-heading-12ed2e47f78c2b26709dba3d6cbd4c804f70d11388efe12430fe69f198164dba">禁止加载<code>.rpe</code></span></h4>
+<p>前面提到，<code>.rpe</code>文件可以让玩家的代码在初始化阶段就被加载。从反作弊角度，<code>.rpe</code> 的结论很直接：<strong>如果你不能阻止玩家往游戏目录里放文件，就不要把“防作弊”建立在“玩家的 Python 代码不会先跑”这个假设上。</strong>
+因此，我们可以直接禁用<code>.rpe</code>的加载。</p>
+<h4 id="自定义-archive-handler"><a href="#%e8%87%aa%e5%ae%9a%e4%b9%89-archive-handler" class="header-mark" aria-labelledby="loveit-heading-1316b332b62dfe9a8a3bfab5f704668b4df91bdb01922ec8dc0ea96f36e2ea96"></a><span id="loveit-heading-1316b332b62dfe9a8a3bfab5f704668b4df91bdb01922ec8dc0ea96f36e2ea96">自定义 Archive Handler</span></h4>
+<p><code>.rpa</code> 是混淆，若想要挡住 <code>unrpa</code>/<code>rpatool</code> 等工具，可以在引擎层增加或修改 Archive Handler。在 <code>renpy/loader.py</code> 里维护着一个 <code>archive_handlers</code> 列表，每个 handler 提供：</p>
+<ul>
+<li><code>get_supported_extensions()</code>：支持的归档扩展名；</li>
+<li><code>get_supported_headers()</code>：用于识别文件头的字节串；</li>
+<li><code>read_index(infile)</code>：读取索引，返回与内置格式兼容的 <code>{名字: [(offset, dlen[, start]), ...]}</code>。</li>
+</ul>
+<p><code>index_archives()</code> 会按 <code>config.archives</code> 顺序尝试 handler 的头部，命中后调用 <code>read_index()</code>。这决定了两个工程约束：</p>
+<ol>
+<li>handler 必须在 <code>index_archives()</code> 之前注册。 <code>game/*.rpy</code> 在 loader 初始化之后才开始加载，因此在<code>.rpy</code>中只能做到运行过程中加载 Archive；或者直接修改引擎；将注册逻辑放进启动早期会被执行的入口。例如：比如一个 <code>.rpe</code> 的 <code>autorun.py</code>。</li>
+<li>文件内容怎么读由 loader 决定。7.6.1 的 handler 只负责索引。读取会按<code>read_index()</code>返回的索引里的偏移、长度从归档里切字节。因此，自定义 handler 能改变容器格式、索引编码、文件头。若要加密文件内容，需要同时对<code>loader</code>进行修改。</li>
+</ol>
+<h4 id="脚本锁与混淆"><a href="#%e8%84%9a%e6%9c%ac%e9%94%81%e4%b8%8e%e6%b7%b7%e6%b7%86" class="header-mark" aria-labelledby="loveit-heading-2686bb1ad7d9c0898221b5c9ecce14661163d2e78fabe8ab6a312ca4f1406f2f"></a><span id="loveit-heading-2686bb1ad7d9c0898221b5c9ecce14661163d2e78fabe8ab6a312ca4f1406f2f">脚本锁与混淆</span></h4>
+<p>Ren&rsquo;Py 提供了 <code>lock.txt</code> 机制。在<code>Script</code> 对象初始化时，会读取 <code>renpy.config.renpy_base + &quot;/lock.txt&quot;</code>。在解析 <code>.rpy</code> 时把 <code>data['key'] = self.key or 'unlocked'</code> 写入 <code>.rpyc</code>。</p>
+<p>在使用<code>lock.txt</code>对文件加锁后，游戏加载 <code>.rpyc</code> 时，如果存在 <code>lock.txt</code> 而 <code>.rpyc</code> 的 key 对不上便会拒绝加载。</p>
+<div class="details admonition tip open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 384 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M296.5 291.1C321 265.2 336 230.4 336 192 336 112.5 271.5 48 192 48S48 112.5 48 192c0 38.4 15 73.2 39.5 99.1 21.3 22.4 44.9 54 53.3 92.9l102.4 0c8.4-39 32-70.5 53.3-92.9zm34.8 33C307.7 349 288 379.4 288 413.7l0 18.3c0 44.2-35.8 80-80 80l-32 0c-44.2 0-80-35.8-80-80l0-18.3C96 379.4 76.3 349 52.7 324.1 20 289.7 0 243.2 0 192 0 86 86 0 192 0S384 86 384 192c0 51.2-20 97.7-52.7 132.1zM144 184c0 13.3-10.7 24-24 24s-24-10.7-24-24c0-48.6 39.4-88 88-88 13.3 0 24 10.7 24 24s-10.7 24-24 24c-22.1 0-40 17.9-40 40z"/></svg>提示<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><p>当我们给<code>.rpyc</code>加锁后删除<code>lock.txt</code>，会发现即使文件不存在，游戏依然会加载代码。但此时如果放入一个<code>key</code>值不同的<code>.rpyc</code>，游戏会直接拒绝加载崩溃。因此，可以通过上述方法避免<code>key</code>直接被读取的同时阻止外来<code>.rpyc</code>文件的加载。</p></div>
+    </div>
+</div><p>另外还有版本校验：<code>.rpyc</code> 里保存着 <code>version</code>，与当前引擎的 <code>script_version</code> 不一致时会被丢弃。</p>
+<p>因此，我们可以通过以下几种方式加固游戏：</p>
+<ul>
+<li>开启 <code>lock.txt</code>，让未经加锁编译的 <code>.rpyc</code> 无法混入。</li>
+<li>只发布 <code>.rpyc</code>，且发布前完整重编译一次，避免旧 <code>.rpyc</code> 残留。</li>
+<li>对关键逻辑的命名做适度去语义化（例如不要用 <code>unlock_true_ending</code> 这种一目了然的名字）。</li>
+<li>可以在 <code>init</code> 阶段加入对关键 <code>.rpyc</code> 的哈希自检：</li>
+</ul>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-renpy">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="renpy"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">init -100 python:
+</span></span><span class="line"><span class="cl">    import hashlib
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    # 每次发布构建后重新生成
+</span></span><span class="line"><span class="cl">    _AC_EXPECTED = {
+</span></span><span class="line"><span class="cl">        &#34;script.rpyc&#34;: &#34;…64位十六进制…&#34;,
+</span></span><span class="line"><span class="cl">    }
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    def _ac_selfcheck():
+</span></span><span class="line"><span class="cl">        for fn, expected in _AC_EXPECTED.items():
+</span></span><span class="line"><span class="cl">            with renpy.open_file(fn) as f:
+</span></span><span class="line"><span class="cl">                digest = hashlib.sha256(f.read()).hexdigest()
+</span></span><span class="line"><span class="cl">            if digest != expected:
+</span></span><span class="line"><span class="cl">                _ac_flag(&#34;hash:&#34; + fn)</span></span></code></pre></div></div>
+<div class="details admonition tip open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 384 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M296.5 291.1C321 265.2 336 230.4 336 192 336 112.5 271.5 48 192 48S48 112.5 48 192c0 38.4 15 73.2 39.5 99.1 21.3 22.4 44.9 54 53.3 92.9l102.4 0c8.4-39 32-70.5 53.3-92.9zm34.8 33C307.7 349 288 379.4 288 413.7l0 18.3c0 44.2-35.8 80-80 80l-32 0c-44.2 0-80-35.8-80-80l0-18.3C96 379.4 76.3 349 52.7 324.1 20 289.7 0 243.2 0 192 0 86 86 0 192 0S384 86 384 192c0 51.2-20 97.7-52.7 132.1zM144 184c0 13.3-10.7 24-24 24s-24-10.7-24-24c0-48.6 39.4-88 88-88 13.3 0 24 10.7 24 24s-10.7 24-24 24c-22.1 0-40 17.9-40 40z"/></svg>提示<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><p><code>renpy.open_file()</code>能在普通目录和归档里按 Ren&rsquo;Py 的方式打开文件。</p></div>
+    </div>
+</div><h3 id="3x03-运行时关入口查参数"><a href="#3x03-%e8%bf%90%e8%a1%8c%e6%97%b6%e5%85%b3%e5%85%a5%e5%8f%a3%e6%9f%a5%e5%8f%82%e6%95%b0" class="header-mark" aria-labelledby="loveit-heading-8bed1a1f955ecb1da485ca0b272cc62dac8737c0bec9dba3878f1e0b2278a0bd"></a><span id="loveit-heading-8bed1a1f955ecb1da485ca0b272cc62dac8737c0bec9dba3878f1e0b2278a0bd">3x03 运行时：关入口、查参数</span></h3>
+<p>上一节中，我们利用 <code>init 999</code> 关闭了控制台。接下来是在运行时确认状态。</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-rpy">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="rpy"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">init 999 python:
+</span></span><span class="line"><span class="cl">    def _ac_on_start():
+</span></span><span class="line"><span class="cl">        if config.developer or config.console:
+</span></span><span class="line"><span class="cl">            _ac_flag(&#34;developer-or-console&#34;)
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        if getattr(renpy.game.args, &#34;warp&#34;, None):
+</span></span><span class="line"><span class="cl">            # _ac_flag(&#34;warp&#34;)
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        # 非 run 命令（lint/compile/自定义命令等）
+</span></span><span class="line"><span class="cl">        if getattr(renpy.game.args, &#34;command&#34;, &#34;run&#34;) != &#34;run&#34;:
+</span></span><span class="line"><span class="cl">            _ac_flag(&#34;command&#34;)
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    config.start_callbacks.append(_ac_on_start)</span></span></code></pre></div></div>
+<div class="details admonition tip open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 384 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M296.5 291.1C321 265.2 336 230.4 336 192 336 112.5 271.5 48 192 48S48 112.5 48 192c0 38.4 15 73.2 39.5 99.1 21.3 22.4 44.9 54 53.3 92.9l102.4 0c8.4-39 32-70.5 53.3-92.9zm34.8 33C307.7 349 288 379.4 288 413.7l0 18.3c0 44.2-35.8 80-80 80l-32 0c-44.2 0-80-35.8-80-80l0-18.3C96 379.4 76.3 349 52.7 324.1 20 289.7 0 243.2 0 192 0 86 86 0 192 0S384 86 384 192c0 51.2-20 97.7-52.7 132.1zM144 184c0 13.3-10.7 24-24 24s-24-10.7-24-24c0-48.6 39.4-88 88-88 13.3 0 24 10.7 24 24s-10.7 24-24 24c-22.1 0-40 17.9-40 40z"/></svg>提示<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><p><code>config.start_callbacks</code> 会在每次 <code>_start</code>（包括重开）时执行。<code>config.after_load_callbacks</code> 在读档后执行。<code>after_load</code> label会在回调函数执行完后运行。</p></div>
+    </div>
+</div><!-- ### 3x04 存档令牌：它到底保护谁？
+
+这是本章最需要澄清的一节。上一章提到，Ren'Py 在启动流程中会初始化存档令牌、使用 ECDSA 算法、读取 `tokens` 来加载签名密钥与校验密钥；如果存档和 `persistent` 越改越离谱，令牌能让校验失败。于是很容易产生一个误解：**“把存档令牌打开，玩家就不能改存档作弊了。”** 事实并非如此。
+
+先看 7.6.1 的 `renpy/savetoken.py` 到底做了什么。
+
+#### 密钥在哪里
+
+`savetoken.init_tokens()` 用 `path_to_saves(renpy.config.gamedir, "tokens")` 取目录。`path_to_saves()` 在收到显式 `save_directory="tokens"` 时会把它当作保存目录名，因此令牌目录实际位于玩家的 Ren'Py 数据目录下（Windows 通常是 `%APPDATA%\RenPy\tokens\`，Linux 通常是 `~/.renpy/tokens/`，设置了 `RENPY_PATH_TO_SAVES` 时在它下面）。
+
+这里要修正上一章的一处描述：材料里说令牌从 `gamedir` 下的 `tokens` 文件夹加载；按 7.6.1 源码，`tokens` 走的是保存路径体系，不在游戏包内。这一点直接影响后面的结论。
+
+在这个目录里，`security_keys.txt` 不存在时会被自动创建，里面是一条用 `ecdsa` 库生成的 NIST256p 密钥（`signing-key <base64 DER 私钥> <base64 DER 公钥>`）。启动时：
+
+- `signing-key` 行会同时加入 `signing_keys` 与 `verifying_keys`；
+- `verifying-key` 行只加入 `verifying_keys`；
+- `config.save_token_keys` 里的 base64 DER 公钥也会被加入 `verifying_keys`。它只能加**校验**密钥（7.6.1 的源码会因为放入了私钥而报错并提示应提供 verifying key），用途是让创作者分发“官方存档”给玩家，而玩家无需看到“未知令牌”的提示。
+
+换句话说，**签名私钥在玩家自己的机器上**。玩家用游戏正常保存的每个存档，都由玩家本机的密钥签名；游戏只是验证“这个存档是否由本机信任的密钥签过”。
+
+#### 签名与校验
+
+保存时，`loadsave.py` 把 `renpy.savetoken.sign_data(self.log)` 写进 zip 的 `signatures` 条目。注意，只签 `log`，不签 `json`、截图或 `extra_info`。
+
+读档时，`renpy.loadsave.load()` 调用 `check_load(log, signatures)`：
+
+1. 没有启用令牌（目录或密钥不存在）、或在 Web 端，直接放行；
+2. 用信任的密钥验签，成功则放行；
+3. 失败时调用 `gui.UNKNOWN_TOKEN` 询问玩家是否仍要加载；
+4. 如果签名里带有当前未知的校验密钥，再询问是否信任（`gui.TRUST_TOKEN`），同意则把它追加进 `security_keys.txt`；
+5. 如果完全没有签名，玩家确认后放行；有签名但验不过，拒绝。
+
+旧的、没有签名的存档，会在首次升级时被批量补签一次（由 `upgraded.txt` 记录每个存档目录是否已处理）。
+
+#### 所以它能挡什么，不能挡什么
+
+它能挡：
+
+- 别人发来的、被改过的存档让你无感知地加载（至少会弹提示）；
+- 某些恶意修改的 pickle 存档（配合“未知令牌”提示，提高安全性）；
+- 玩家自己用粗糙的工具改了 `.save` 后直接放回去——因为 `log` 变了，签名对不上，会被拒绝。
+
+它挡不住：
+
+- 玩家在游戏内通过控制台、`.rpe` 或改 `.rpyc` 执行代码后重新保存——新存档会用玩家本机的密钥重新签名；
+- 删除 zip 里的 `signatures` 条目后重新打包——没有签名时，玩家只需在提示里点确认就会加载；
+- 玩家直接编辑 `security_keys.txt` 或替换本机密钥；
+- 内存修改；
+- 读取 `config.save_directory` 为 `None` 时（此时根本不做检查）。
+
+结论是：**存档令牌是给玩家用的存档安全机制，不是开发者的反作弊机制。** 它防的是“别人的坏存档”，不是“玩家自己改自己的游戏”。把它当成反作弊宣传，既误导自己，也会伤害正常玩家的体验。
+
+另外补一个版本注记：在较新的 Ren'Py（8.6.3 及之后）文档中，存档签名同时支持 ML-DSA-65 与 ECDSA，并新增了 `config.save_token_ecdsa` 控制是否继续写 ECDSA 签名。7.6.1 只有 ECDSA；如果你阅读新版文档，不必对不上号。
+
+如果你确实想利用这套体系做点正面的事，正确用法是：在自己的机器上生成密钥，导出**公钥**，把 base64 之后的公钥放进 `config.save_token_keys`，随游戏发布；然后用同一把密钥为你要提供的官方存档签名。玩家加载这些官方存档时不会看到“未知令牌”的警告。 -->
+<h3 id="3x04-校验存档不变量封签与蜜罐"><a href="#3x04-%e6%a0%a1%e9%aa%8c%e5%ad%98%e6%a1%a3%e4%b8%8d%e5%8f%98%e9%87%8f%e5%b0%81%e7%ad%be%e4%b8%8e%e8%9c%9c%e7%bd%90" class="header-mark" aria-labelledby="loveit-heading-9817ef49b60e09fc64c05a3e9003c87a367ac65936e159b3d171cf13f5c05e20"></a><span id="loveit-heading-9817ef49b60e09fc64c05a3e9003c87a367ac65936e159b3d171cf13f5c05e20">3x04 校验：存档不变量、封签与蜜罐</span></h3>
+<p>在自己的游戏状态里做一致性校验，虽然拦不住解包的玩家，但能拦住绝大多数改存档、改数值的尝试。</p>
+<h4 id="读档后校验不变量"><a href="#%e8%af%bb%e6%a1%a3%e5%90%8e%e6%a0%a1%e9%aa%8c%e4%b8%8d%e5%8f%98%e9%87%8f" class="header-mark" aria-labelledby="loveit-heading-5362e5663eff437ed2a06c9ef056da4fe7392f4613443f3b6ca1c810cfed57ea"></a><span id="loveit-heading-5362e5663eff437ed2a06c9ef056da4fe7392f4613443f3b6ca1c810cfed57ea">读档后校验不变量</span></h4>
+<p>最朴素也最有效的方法，是对关键状态做交叉检查。比如好感度 <code>trust</code>、章节 <code>chapter</code>、关键 flag：</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-renpy">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="renpy"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-gdscript3" data-lang="gdscript3"><span class="line"><span class="cl"><span class="n">init</span> <span class="n">python</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_after_load</span><span class="p">():</span>
+</span></span><span class="line"><span class="cl">        <span class="n">problems</span> <span class="o">=</span> <span class="p">[]</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="c1"># 例：章节与 flag 的矛盾</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="n">store</span><span class="o">.</span><span class="n">cleared_chapter_3</span> <span class="ow">and</span> <span class="n">store</span><span class="o">.</span><span class="n">chapter</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">            <span class="n">problems</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&#34;chapter&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="c1"># 例：数值越界</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">store</span><span class="o">.</span><span class="n">trust</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">            <span class="n">problems</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&#34;trust&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">problems</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_ac_flag</span><span class="p">(</span><span class="s2">&#34;invariant:&#34;</span> <span class="o">+</span> <span class="n">p</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="n">problems</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">            <span class="c1"># 如何处理</span>
+</span></span><span class="line"><span class="cl">            <span class="o">...</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">config</span><span class="o">.</span><span class="n">after_load_callbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_ac_after_load</span><span class="p">)</span></span></span></code></pre></div></div>
+<p>对已经矛盾的状态，具体怎么处理（修正到合法值、锁真结局、还是只记录）取决于游戏设计。</p>
+<div class="details admonition warning open">
+    <div class="details-summary admonition-title">
+        <svg class="icon admonition-icon" viewBox="0 0 128 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M64 432c22.1 0 40 17.9 40 40s-17.9 40-40 40-40-17.9-40-40c0-22.1 17.9-40 40-40zM64 0c26.5 0 48 21.5 48 48 0 .6 0 1.1 0 1.7l-16 304c-.9 17-15 30.3-32 30.3S33 370.7 32 353.7L16 49.7c0-.6 0-1.1 0-1.7 0-26.5 21.5-48 48-48z"/></svg>警告<svg class="icon details-icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg>
+    </div>
+    <div class="details-content">
+        <div class="admonition-content"><p>不要因为检测到异常就让游戏崩溃或清空玩家存档，那会误伤因为版本迁移、bug 或旧存档而产生的不一致。</p></div>
+    </div>
+</div><h4 id="给关键数值加封签"><a href="#%e7%bb%99%e5%85%b3%e9%94%ae%e6%95%b0%e5%80%bc%e5%8a%a0%e5%b0%81%e7%ad%be" class="header-mark" aria-labelledby="loveit-heading-3bce64a5deeb739954bdbe5feff16c56e02b648de0ceeef2c6f380ee32960e75"></a><span id="loveit-heading-3bce64a5deeb739954bdbe5feff16c56e02b648de0ceeef2c6f380ee32960e75">给关键数值加“封签”</span></h4>
+<p>封签（seal）就是给关键数值算一个校验值，和数值存在一起；改数值而不改封签，就会被发现。它不是密码学意义上的 MAC（密钥在客户端），但对只改存档的手改足够了：</p>
+<div class="code-block open" style="counter-reset: code-block 0">
+    <div class="code-header language-renpy">
+        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="renpy"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-gdscript3" data-lang="gdscript3"><span class="line"><span class="cl"><span class="n">init</span> <span class="o">-</span><span class="mi">100</span> <span class="n">python</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">    <span class="n">default</span> <span class="n">points</span> <span class="o">=</span> <span class="mi">0</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">import</span> <span class="n">hashlib</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">_AC_SEAL_KEY</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&#34;replace-me-with-a-random-string&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">_seal</span> <span class="o">=</span> <span class="p">{}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_seal</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">        <span class="n">raw</span> <span class="o">=</span> <span class="n">_AC_SEAL_KEY</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">&#34;|&#34;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="ne">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&#34;utf-8&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="ne">int</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">],</span> <span class="mi">16</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_set</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">        <span class="n">setattr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="n">_seal</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_ac_seal</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_check</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="n">_ac_seal</span><span class="p">(</span><span class="n">getattr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span> <span class="o">!=</span> <span class="n">_seal</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_ac_flag</span><span class="p">(</span><span class="s2">&#34;variable&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="k">return</span> <span class="n">False</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">True</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">_ac_set</span><span class="p">(</span><span class="s2">&#34;points&#34;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span></span></span></code></pre></div></div>
+<p>封签可以自行修改格式，如：“数值 + 章节 + 关键 flag”。</p>
+<p>之后所有修改点数的地方都走 <code>_ac_set()</code>，而不是直接写 <code>points</code>。校验可以放在 <code>after_load</code> 里。</p>
+<h4 id="蜜罐变量"><a href="#%e8%9c%9c%e7%bd%90%e5%8f%98%e9%87%8f" class="header-mark" aria-labelledby="loveit-heading-8911119c9e91f3c2236f9ee471dd5582456492dc151b95d621ce1318aee6cb2c"></a><span id="loveit-heading-8911119c9e91f3c2236f9ee471dd5582456492dc151b95d621ce1318aee6cb2c">蜜罐变量</span></h4>
+<p>蜜罐是更主动的一层。通过在全局变量中放一个看起来很重要、实际上不参与任何正确逻辑的变量（例如 <code>secret_unlock</code>），如果它意外地变成了非默认值，说明有人在盲改变量，随即 <code>_ac_flag(&quot;honeypot&quot;)</code>。</p>
+<p>蜜罐的方式误报率极低，成本也低，但请注意不要据此自动删除玩家存档或做破坏性动作。</p>
+<hr>
+<h2 id="0x04-实战一份可改造的-zz_anticheatrpy"><a href="#0x04-%e5%ae%9e%e6%88%98%e4%b8%80%e4%bb%bd%e5%8f%af%e6%94%b9%e9%80%a0%e7%9a%84-zz_anticheatrpy" class="header-mark" aria-labelledby="loveit-heading-9e2b6091e14be3541a180e8b94f2c76be4b64b3032b6e7e40c0ceccbbb00be88"></a><span id="loveit-heading-9e2b6091e14be3541a180e8b94f2c76be4b64b3032b6e7e40c0ceccbbb00be88">0x04 实战：一份可改造的 <code>zz_anticheat.rpy</code></span></h2>
+<p>下面把前面的内容整理成一份可以直接放进项目的模板。它演示的是思路，不是万能药；请按自己的游戏结构修改。</p>
+<div class="code-block" style="counter-reset: code-block 0">
+    <div class="code-header language-rpy">
+        <button type="button" class="code-title link-like" aria-expanded="false" aria-label="rpy"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
+        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
+        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
+        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
+        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
+    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-gdscript3" data-lang="gdscript3"><span class="line"><span class="cl"><span class="c1"># game/zz_anticheat.rpy</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># 示例基于 Ren&#39;Py 7.6.1。</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># 请修改 _AC_SEAL_KEY、字段名与处理策略后再使用。</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">init</span> <span class="o">-</span><span class="mi">100</span> <span class="n">python</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">    <span class="n">default</span> <span class="n">points</span> <span class="o">=</span> <span class="mi">0</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">import</span> <span class="n">hashlib</span>
+</span></span><span class="line"><span class="cl">    <span class="n">import</span> <span class="n">os</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 本次运行中检测到的异常。</span>
+</span></span><span class="line"><span class="cl">    <span class="n">_ac_flags</span> <span class="o">=</span> <span class="n">set</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_flag</span><span class="p">(</span><span class="n">what</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="n">what</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_ac_flags</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_ac_flags</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">what</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="nb">print</span><span class="p">(</span><span class="s2">&#34;anticheat: </span><span class="si">%s</span><span class="s2">&#34;</span> <span class="o">%</span> <span class="n">what</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">_AC_SEAL_KEY</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&#34;replace-me-with-a-random-string&#34;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">_seal</span> <span class="o">=</span> <span class="p">{}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_seal</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">        <span class="n">raw</span> <span class="o">=</span> <span class="n">_AC_SEAL_KEY</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">&#34;|&#34;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="ne">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&#34;utf-8&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="ne">int</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">],</span> <span class="mi">16</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_set</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">        <span class="n">setattr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="n">_seal</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_ac_seal</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_check</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="n">_ac_seal</span><span class="p">(</span><span class="n">getattr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span> <span class="o">!=</span> <span class="n">_seal</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_ac_flag</span><span class="p">(</span><span class="s2">&#34;variable&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="k">return</span> <span class="n">False</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">True</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">_ac_set</span><span class="p">(</span><span class="s2">&#34;points&#34;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">init</span> <span class="mi">999</span> <span class="n">python</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">    <span class="c1"># 关掉开发者开关、控制台与默认控制台键位。</span>
+</span></span><span class="line"><span class="cl">    <span class="c1"># init 999 晚于普通游戏 init，早于 00console.rpy 的 init 1701。</span>
+</span></span><span class="line"><span class="cl">    <span class="n">config</span><span class="o">.</span><span class="n">developer</span> <span class="o">=</span> <span class="n">False</span>
+</span></span><span class="line"><span class="cl">    <span class="n">config</span><span class="o">.</span><span class="n">console</span> <span class="o">=</span> <span class="n">False</span>
+</span></span><span class="line"><span class="cl">    <span class="n">config</span><span class="o">.</span><span class="n">keymap</span><span class="p">[</span><span class="s2">&#34;console&#34;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 检查函数</span>
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_on_start</span><span class="p">():</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">developer</span> <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">console</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_ac_flag</span><span class="p">(</span><span class="s2">&#34;developer-or-console&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="n">args</span> <span class="o">=</span> <span class="n">renpy</span><span class="o">.</span><span class="n">game</span><span class="o">.</span><span class="n">args</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="n">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">&#34;warp&#34;</span><span class="p">,</span> <span class="n">None</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_ac_flag</span><span class="p">(</span><span class="s2">&#34;warp&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="n">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s2">&#34;command&#34;</span><span class="p">,</span> <span class="s2">&#34;run&#34;</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">&#34;run&#34;</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_ac_flag</span><span class="p">(</span><span class="s2">&#34;command&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&#34;RENPY_SEARCHPATH&#34;</span><span class="p">,</span> <span class="s2">&#34;RENPY_TIMEWARP&#34;</span><span class="p">,</span> <span class="s2">&#34;RENPY_AUTO_LOAD&#34;</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">                <span class="n">_ac_flag</span><span class="p">(</span><span class="s2">&#34;env:&#34;</span> <span class="o">+</span> <span class="n">name</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">config</span><span class="o">.</span><span class="n">start_callbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_ac_on_start</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1"># 读档后校验关键数值的封签；不一致标记。</span>
+</span></span><span class="line"><span class="cl">    <span class="k">def</span> <span class="nf">_ac_after_load</span><span class="p">():</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_ac_check</span><span class="p">(</span><span class="s2">&#34;points&#34;</span><span class="p">):</span>
+</span></span><span class="line"><span class="cl">            <span class="n">_ac_flag</span><span class="p">(</span><span class="s2">&#34;variable&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">config</span><span class="o">.</span><span class="n">after_load_callbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_ac_after_load</span><span class="p">)</span></span></span></code></pre></div></div>
+<p>（本章示例代码与源码分析基于 Ren&rsquo;Py 7.6.1；相关文档可参见 Ren&rsquo;Py 的 Lifecycle、Developer Tools、Command Line Interface、Security、Saving/Loading/Rollback 与 Configuration Variables 页面。）</p>
+<hr>
+<h2 id="主要参考"><a href="#%e4%b8%bb%e8%a6%81%e5%8f%82%e8%80%83" class="header-mark" aria-labelledby="loveit-heading-bbe47c759bd3f85612dfcfaaeec7f5668a09ee526eb59d8de48b7bf8b4602da1"></a><span id="loveit-heading-bbe47c759bd3f85612dfcfaaeec7f5668a09ee526eb59d8de48b7bf8b4602da1">主要参考</span></h2>
+<ul>
+<li>Ren&rsquo;Py 文档：Lifecycle of a Running Ren&rsquo;Py Game、Developer Tools、Command Line Interface、Security、Environment Variables、Saving/ Loading/ Rollback、Configuration Variables</li>
+<li>Ren&rsquo;Py 7.6.1 源码：<code>renpy/savetoken.py</code>、<code>renpy/main.py</code>、<code>renpy/loader.py</code>、<code>renpy/script.py</code>、<code>renpy/loadsave.py</code>、<code>renpy/arguments.py</code>、<code>renpy/config.py</code>、<code>renpy.py</code></li>
+<li>Ren&rsquo;Py 7.6.1 公共脚本：<code>renpy/common/00start.rpy</code>、<code>renpy/common/00console.rpy</code>、<code>renpy/common/00keymap.rpy</code></li>
+</ul>
+</div><div data-pagefind-ignore><div class="post-footer" id="post-footer">
+    <div class="post-info">
+        <div class="post-info-line">
+            <div class="post-info-mod">
+                <span>更新于 2026-12-19</span>
+            </div></div>
+        <div class="post-info-line">
+            <div class="post-info-md"><span>
+                            <a class="link-to-markdown" href="/posts/renpy-tutorial-2/index.md" target="_blank">阅读原始文档</a>
+                        </span></div>
+            <div class="post-info-share">
+                <span><button type="button" class="link-like" title="分享到 X" aria-label="分享到 X" data-sharer="x" data-url="https://www.liarscake.com/posts/renpy-tutorial-2/" data-title="Ren&#39;Py从入门到入土：作弊与反作弊" data-hashtags="Ren&#39;Py"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M357.2 48L427.8 48 273.6 224.2 455 464 313 464 201.7 318.6 74.5 464 3.8 464 168.7 275.5-5.2 48 140.4 48 240.9 180.9 357.2 48zM332.4 421.8l39.1 0-252.4-333.8-42 0 255.3 333.8z"/></svg></button><button type="button" class="link-like" title="分享到 Threads" aria-label="分享到 Threads" data-sharer="threads" data-url="https://www.liarscake.com/posts/renpy-tutorial-2/" data-title="Ren&#39;Py从入门到入土：作弊与反作弊"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M340.8 238c-.6-69.6-38.3-111.5-102-111.5-42.5 0-78.3 19.2-97.1 49.9l41.2 28.7c10.7-16.8 25.4-30.8 52.4-30.8 30.5 0 46.3 17 50.8 48.5-14.7-2.3-29.5-3.5-44.6-3.5-82.4 0-121.1 37.3-121.1 86.6s38.8 79.7 95.9 79.7c62.7 0 100.1-42.2 115.4-94.5 15.9 7.2 26.9 24 26.9 49.3 0 67.6-78 104.5-144.1 104.5-97.5 0-161.3-64-161.3-168.2 0-127.6 84.3-209.4 197.6-209.4 76 0 113.6 33.4 139.2 78.1L432 115.9c-27.8-58-89.9-99.5-183.1-99.5-148.5 0-249.5 105.4-249.5 258.2 0 139.8 98.9 220.9 216.7 220.9 97.4 0 195.8-56.8 195.8-154 0-50.8-29.2-84.5-71.2-103.5zM214.4 334.9c-21.5 0-40.4-10.2-40.4-29 0-29.6 36.4-38.6 72-38.6 13.5 0 26.8 .9 38.5 3.5-8.4 38.5-33.4 64.2-70 64.2l0 0z"/></svg></button><button type="button" class="link-like" title="分享到 Facebook" aria-label="分享到 Facebook" data-sharer="facebook" data-url="https://www.liarscake.com/posts/renpy-tutorial-2/" data-hashtag="Ren&#39;Py"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l98.2 0 0-145.8-52.8 0 0-78.2 52.8 0 0-33.7c0-87.1 39.4-127.5 125-127.5 16.2 0 44.2 3.2 55.7 6.4l0 70.8c-6-.6-16.5-1-29.6-1-42 0-58.2 15.9-58.2 57.2l0 27.8 83.6 0-14.4 78.2-69.3 0 0 145.8 129 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32z"/></svg></button><button type="button" class="link-like" title="分享到 Hacker News" aria-label="分享到 Hacker News" data-sharer="hackernews" data-url="https://www.liarscake.com/posts/renpy-tutorial-2/" data-title="Ren&#39;Py从入门到入土：作弊与反作弊"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 32l0 448 448 0 0-448-448 0zM21.2 229.2l-.2 0c.1-.1 .2-.3 .3-.4 0 .1 0 .3-.1 .4zm218 53.9l0 100.9-31.4 0 0-102.7-79.8-153.3 37.3 0c52.5 98.3 49.2 101.2 59.3 125.6 12.3-27 5.8-24.4 60.6-125.6l34.8 0-80.8 155.1z"/></svg></button><button type="button" class="link-like" title="分享到 Line" aria-label="分享到 Line" data-sharer="line" data-url="https://www.liarscake.com/posts/renpy-tutorial-2/" data-title="Ren&#39;Py从入门到入土：作弊与反作弊"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></button><button type="button" class="link-like" title="分享到 微博" aria-label="分享到 微博" data-sharer="weibo" data-url="https://www.liarscake.com/posts/renpy-tutorial-2/" data-title="Ren&#39;Py从入门到入土：作弊与反作弊"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M407 177.6c7.6-24-13.4-46.8-37.4-41.7-22 4.8-28.8-28.1-7.1-32.8 50.1-10.9 92.3 37.1 76.5 84.8-6.8 21.2-38.8 10.8-32-10.3zM214.8 446.7c-106.3 0-214.8-51.4-214.8-136.3 0-44.3 28-95.4 76.3-143.7 99.7-99.7 203.2-100.9 173.6-5.7-4 13.1 12.3 5.7 12.3 6 79.5-33.6 140.5-16.8 114 51.4-3.7 9.4 1.1 10.9 8.3 13.1 135.7 42.3 34.8 215.2-169.7 215.2zM358.5 300.4c-5.4-55.7-78.5-94-163.4-85.7-84.8 8.6-148.8 60.3-143.4 116s78.5 94 163.4 85.7c84.8-8.6 148.8-60.3 143.4-116zM347.9 35.1c-25.9 5.6-16.8 43.7 8.3 38.3 72.3-15.2 134.8 52.8 111.7 124-7.4 24.2 29.1 37 37.4 12 31.9-99.8-55.1-195.9-157.4-174.3zm-78.5 311c-17.1 38.8-66.8 60-109.1 46.3-40.8-13.1-58-53.4-40.3-89.7 17.7-35.4 63.1-55.4 103.4-45.1 42 10.8 63.1 50.2 46 88.5zm-86.3-30c-12.9-5.4-30 .3-38 12.9-8.3 12.9-4.3 28 8.6 34 13.1 6 30.8 .3 39.1-12.9 8-13.1 3.7-28.3-9.7-34zm32.6-13.4c-5.1-1.7-11.4 .6-14.3 5.4-2.9 5.1-1.4 10.6 3.7 12.9 5.1 2 11.7-.3 14.6-5.4 2.8-5.2 1.1-10.9-4-12.9z"/></svg></button><button type="button" class="link-like" title="分享到 Diaspora" aria-label="分享到 Diaspora" data-sharer="diaspora" data-url="https://www.liarscake.com/posts/renpy-tutorial-2/" data-title="Ren&#39;Py从入门到入土：作弊与反作弊" data-description=""><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M219.7 354.6c-1.4 0-88 119.9-88.7 119.9S44.4 414 44 413.3 130.6 287.5 130.6 285.8c0-2.2-129.6-44-137.6-47.1-1.3-.5 31.4-101.8 31.7-102.1 .6-.7 144.4 47 145.5 47 .4 0 .9-.6 1-1.3 .4-2 1-148.6 1.7-149.6 .8-1.2 104.5-.7 105.1-.3 1.5 1 3.5 156.1 6.1 156.1 1.4 0 138.7-47 139.3-46.3 .8 .9 31.9 102.2 31.5 102.6-.9 .9-140.2 47.1-140.6 48.8-.3 1.4 82.8 122.1 82.5 122.9s-85.5 63.5-86.3 63.5c-1-.2-89-125.5-90.9-125.5l0 0z"/></svg></button><a href="https://t.me/share/url?url=https%3a%2f%2fwww.liarscake.com%2fposts%2frenpy-tutorial-2%2f&amp;text=Ren%27Py%e4%bb%8e%e5%85%a5%e9%97%a8%e5%88%b0%e5%85%a5%e5%9c%9f%ef%bc%9a%e4%bd%9c%e5%bc%8a%e4%b8%8e%e5%8f%8d%e4%bd%9c%e5%bc%8a" target="_blank" title="分享到 Telegram"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496zM371 176.7c-3.7 39.2-19.9 134.4-28.1 178.3-3.5 18.6-10.3 24.8-16.9 25.4-14.4 1.3-25.3-9.5-39.3-18.7-21.8-14.3-34.2-23.2-55.3-37.2-24.5-16.1-8.6-25 5.3-39.5 3.7-3.8 67.1-61.5 68.3-66.7 .2-.7 .3-3.1-1.2-4.4s-3.6-.8-5.1-.5c-2.2 .5-37.1 23.5-104.6 69.1-9.9 6.8-18.9 10.1-26.9 9.9-8.9-.2-25.9-5-38.6-9.1-15.5-5-27.9-7.7-26.8-16.3 .6-4.5 6.7-9 18.4-13.7 72.3-31.5 120.5-52.3 144.6-62.3 68.9-28.6 83.2-33.6 92.5-33.8 2.1 0 6.6 .5 9.6 2.9 2 1.7 3.2 4.1 3.5 6.7 .5 3.2 .6 6.5 .4 9.8z"/></svg></a></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="post-info-more">
+        <section class="post-tags"><svg class="icon" viewBox="0 0 576 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M401.2 39.1L549.4 189.4c27.7 28.1 27.7 73.1 0 101.2L393 448.9c-9.3 9.4-24.5 9.5-33.9 .2s-9.5-24.5-.2-33.9L515.3 256.8c9.2-9.3 9.2-24.4 0-33.7L367 72.9c-9.3-9.4-9.2-24.6 .2-33.9s24.6-9.2 33.9 .2zM32.1 229.5L32.1 96c0-35.3 28.7-64 64-64l133.5 0c17 0 33.3 6.7 45.3 18.7l144 144c25 25 25 65.5 0 90.5L285.4 418.7c-25 25-65.5 25-90.5 0l-144-144c-12-12-18.7-28.3-18.7-45.3zm144-85.5a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>&nbsp;<a href=""></a></section>
+        <section>
+            <span><button type="button" class="link-like" onclick="window.history.back();">返回</button></span>&nbsp;|&nbsp;<span><a href="/">首页</a></span>
+        </section>
+    </div>
+
+    <div class="post-nav"><a href="/posts/renpy-tutorial-1/" class="prev" rel="prev" title="Ren&#39;Py从入门到入土：游戏生命周期"><svg class="icon" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg>Ren&#39;Py从入门到入土：游戏生命周期</a></div>
+</div>
+</div><div data-pagefind-ignore><div id="comments" data-pending><div id="giscus" class="comment"></div><noscript>
+                Please enable JavaScript to view the comments powered by <a href="https://giscus.app">Giscus</a>.
+            </noscript></div></div>
+    </article></div>
+            </main><footer class="footer">
+        <div class="footer-container"><div class="footer-line"><i>Oh, to see without my eyes.</i></div><div class="footer-line" itemscope itemtype="https://schema.org/CreativeWork"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M256 48a208 208 0 1 1 0 416 208 208 0 1 1 0-416zm0 464a256 256 0 1 0 0-512 256 256 0 1 0 0 512zM205.1 306.9c-28.1-28.1-28.1-73.7 0-101.8s73.7-28.1 101.8 0c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9c-46.9-46.9-122.8-46.9-169.7 0s-46.9 122.8 0 169.7 122.8 46.9 169.7 0c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0c-28.1 28.1-73.7 28.1-101.8 0z"/></svg><span itemprop="copyrightYear">2026</span><span class="author" itemprop="copyrightHolder">&nbsp;<a href="/" target="_blank">Liarscake</a></span>.&nbsp;All rights reserved.<span class="license"><br>本网站上的所有作品，<b>除非另有说明</b>，均使用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 进行授权。<br>All works on this website,<b> unless otherwise specified</b>, are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span></div>
+        </div>
+    </footer>
+<link rel="stylesheet" href="/lib/APlayer.min.css">
+<script src="/lib/APlayer.min.js"></script>
+<script>
+    window.meting_api = "https://" + "api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r";</script>
+<script src="/lib/Meting.min.js"></script>
+
+<meting-js
+  server="netease"
+  type="playlist"
+  id="18748161464"
+  fixed="true"
+  mini="true"
+  autoplay="false"
+  theme="#448aff"
+  loop="all"
+  order="list"
+  preload="auto"
+  volume="0.6"
+  list-folded="true"
+  lrc-type=0>
+</meting-js>
+
+
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js" data-manual></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-renpy.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>
+    if (window.Prism && Prism.plugins && Prism.plugins.autoloader) {
+        Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/';
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/keep-markup/prism-keep-markup.min.js"></script>
+
+
+<script src="/lib/pjax.min.js"></script><script src="/js/loveit-pjax.af23441ff7c21e9fbdd02aaeb4ebd1ed98b504630dafed3dbca464614471b066.js" integrity="sha256-ryNEH/fCHp&#43;90CqutOvR7Zi1BGMNr&#43;09vKRkYURxsGY="></script></div>
+
+        <div id="fixed-buttons"><a href="#" id="back-to-top" class="fixed-button" title="回到顶部">
+                <svg class="icon" viewBox="0 0 384 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M214.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 109.3 160 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-370.7 105.4 105.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"/></svg>
+            </a>
+        </div>
+
+        <div id="fixed-buttons-hidden"><a href="#" id="view-comments" class="fixed-button" title="查看评论">
+                <svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M512 240c0 132.5-114.6 240-256 240-37.1 0-72.3-7.4-104.1-20.7L33.5 510.1c-9.4 4-20.2 1.7-27.1-5.8S-2 485.8 2.8 476.8l48.8-92.2C19.2 344.3 0 294.3 0 240 0 107.5 114.6 0 256 0S512 107.5 512 240z"/></svg>
+            </a>
+        </div><link rel="modulepreload" href="/js/features/typeit.5a40de4314f7d0b4ac97ff9fc670d3f3.js"><script src="https://cdn.jsdelivr.net/npm/sharer.js@0.5.4/sharer.min.js"></script><script src="https://cdn.jsdelivr.net/npm/typeit@8.8.7/dist/index.umd.js"></script><script type="application/json" id="loveit-config">{"comment":{"giscus":{"category":"Announcements","categoryId":"DIC_kwDOWRcJ_M4DNV10","darkTheme":"dark","emitMetadata":"0","inputPosition":"top","lang":"zh-CN","lazyLoading":true,"lightTheme":"light","mapping":"pathname","reactionsEnabled":"1","repo":"Liarscake/blog","repoId":"R_kgDOWRcJ_A"}},"data":{"id-1":"Liar's cake 的博客","id-2":"Liar's cake 的博客"},"search":{"fuseIndexURL":"/index.json","fuseOpts":{"distance":100,"findAllMatches":false,"ignoreLocation":true,"isCaseSensitive":false,"location":0,"minMatchCharLength":2,"threshold":0.3},"fuseURL":"https://cdn.jsdelivr.net/npm/fuse.js@7.5.0/dist/fuse.min.mjs","highlightTag":"em","maxResultLength":10,"noResultsFound":"没有找到结果","snippetLength":30,"type":"fuse"},"typeit":{"cursorChar":"|","cursorSpeed":1000,"data":{"id-1":["id-1"],"id-2":["id-2"]},"duration":-1,"speed":100}}</script><script>window.config={"comment":{"giscus":{"category":"Announcements","categoryId":"DIC_kwDOWRcJ_M4DNV10","darkTheme":"dark","emitMetadata":"0","inputPosition":"top","lang":"zh-CN","lazyLoading":true,"lightTheme":"light","mapping":"pathname","reactionsEnabled":"1","repo":"Liarscake/blog","repoId":"R_kgDOWRcJ_A"}},"data":{"id-1":"Liar's cake 的博客","id-2":"Liar's cake 的博客"},"search":{"fuseIndexURL":"/index.json","fuseOpts":{"distance":100,"findAllMatches":false,"ignoreLocation":true,"isCaseSensitive":false,"location":0,"minMatchCharLength":2,"threshold":0.3},"fuseURL":"https://cdn.jsdelivr.net/npm/fuse.js@7.5.0/dist/fuse.min.mjs","highlightTag":"em","maxResultLength":10,"noResultsFound":"没有找到结果","snippetLength":30,"type":"fuse"},"typeit":{"cursorChar":"|","cursorSpeed":1000,"data":{"id-1":["id-1"],"id-2":["id-2"]},"duration":-1,"speed":100}};if(document.readyState==="loading"){window.loveitStart=null;document.addEventListener("DOMContentLoaded",function(){var s=window.loveitStart;window.loveitStart=true;if(typeof s==="function")s()})}else window.loveitStart=true;</script><script src="/js/theme.60db5e144012f12cf2c8e9162b77baa2826910a7f1dca68dabac69c915a13a15f92ee0e09a9f2940231371b13e63fd969b0ae7d8b4b2274c35c3013ddad48c01.js" type="module" integrity="sha512-YNteFEAS8SzyyOkWK3e6ooJpEKfx3KaNq6xpyRWhOhX5LuDgmp8pQCMTcbE+Y/2Wmwrn2LSyJ0w1wwE92tSMAQ=="></script><script>
+            var doNotTrack = false;
+            if ( true ) {
+                var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+                var doNotTrack = (dnt == "1" || dnt == "yes");
+            }
+            if (!doNotTrack) {
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-RKD2LW5TDP');
+            }
+        </script><script src="https://www.googletagmanager.com/gtag/js?id=G-RKD2LW5TDP" async></script></body>
+</html>

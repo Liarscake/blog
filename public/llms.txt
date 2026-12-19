@@ -8,4 +8,5 @@
 
 ## Posts
 
-- [Ren'Py从入门到入土：游戏生命周期](https://www.liarscake.com/posts/renpy-game-lifecycle/index.md)
+- [Ren'Py从入门到入土：作弊与反作弊](https://www.liarscake.com/posts/renpy-tutorial-2/index.md)
+- [Ren'Py从入门到入土：游戏生命周期](https://www.liarscake.com/posts/renpy-tutorial-1/index.md)

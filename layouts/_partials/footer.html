@@ -1,0 +1,96 @@
+{{- if ne .Site.Params.footer.enable false -}}
+    <footer class="footer">
+        <div class="footer-container">
+            {{- /* Custom Content */ -}}
+            {{- with .Site.Params.footer.custom -}}
+                <div class="footer-line">
+                    {{- partialCached "function/icons.html" (string .) (string .) | safeHTML -}}
+                </div>
+            {{- end -}}
+
+            {{- /* Hugo and LoveIt */ -}}
+            {{- if ne .Site.Params.footer.hugo false -}}
+                <div class="footer-line">
+                    {{- $hugo := printf `<a href="https://gohugo.io/" target="_blank" rel="noopener noreferrer" title="Hugo %v">Hugo</a>` hugo.Version -}}
+                    {{- $theme := printf `<a href="https://github.com/dillonzq/LoveIt" target="_blank" rel="noopener noreferrer" title="LoveIt %v">%v LoveIt</a>` (.Scratch.Get "version") (dict "Class" "far fa-kiss-wink-heart" | partial "plugin/icon.html") -}}
+                    {{- dict "Hugo" $hugo "Theme" $theme | T "poweredBySome" | safeHTML }}
+                </div>
+            {{- end -}}
+
+            <div class="footer-line" itemscope itemtype="https://schema.org/CreativeWork">
+                {{- /* Copyright year */ -}}
+                {{- if ne .Site.Params.footer.copyright false -}}
+                    {{ dict "Class" "far fa-copyright" | partial "plugin/icon.html" }}
+                    {{- with .Site.Params.footer.since -}}
+                        <span itemprop="copyrightYear">
+                            {{- if lt . now.Year }}{{ . }} - {{ end }}{{ now.Year -}}
+                        </span>
+                    {{- else -}}
+                        <span itemprop="copyrightYear">{{ now.Year }}</span>
+                    {{- end -}}
+                {{- end -}}
+
+                {{- /* Author */ -}}
+                {{- if ne .Site.Params.footer.author false -}}
+                    <span class="author" itemprop="copyrightHolder">&nbsp;<a href="{{ with $.Site.Params.Author.link }}{{ partial "function/rel-url.html" . }}{{ else }}{{ $.Site.Home.RelPermalink }}{{ end }}" target="_blank">{{ .Site.Params.Author.name }}</a></span>
+                {{- end -}}
+
+                .&nbsp;All rights reserved.
+
+                {{- /* License */ -}}
+                {{- with .Site.Params.footer.license -}}
+                    <span class="license">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
+                {{- end -}}
+
+                {{- /* ICP */ -}}
+                {{- with .Site.Params.footer.icp -}}
+                    <span class="icp-splitter">&nbsp;|&nbsp;</span><br class="icp-br"/>
+                    <span class="icp">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
+                {{- end -}}
+            </div>
+        </div>
+    </footer>
+{{- /* =========================================================
+     1. 全站底部常驻 MetingJS 悬浮播放器
+     ========================================================= */ -}}
+
+<!-- 1. APlayer 样式与核心库（使用绝对路径 /lib/ 防止子目录路径报错） -->
+<link rel="stylesheet" href="/lib/APlayer.min.css">
+<script src="/lib/APlayer.min.js"></script>
+<script>// 2. 设置完整的 Meting API 地址（必须在 Meting.min.js 加载前定义）
+    window.meting_api = "https://" + "api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r";</script>
+<script src="/lib/Meting.min.js"></script>
+
+<meting-js
+  server="netease"
+  type="playlist"
+  id="18748161464"
+  fixed="true"
+  mini="true"
+  autoplay="false"
+  theme="#448aff"
+  loop="all"
+  order="list"
+  preload="auto"
+  volume="0.6"
+  list-folded="true"
+  lrc-type=0>
+</meting-js>
+
+<!-- 3. PrismJS 代码高亮（常驻加载，PJAX 切换后由 loveit-pjax.js 重新高亮） -->
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js" data-manual></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-renpy.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>
+    if (window.Prism && Prism.plugins && Prism.plugins.autoloader) {
+        Prism.plugins.autoloader.languages_path = 'https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/';
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/keep-markup/prism-keep-markup.min.js"></script>
+
+<!-- 4. 引入 Pjax 实现无刷新切页（保持音乐不中断） -->
+<script src="/lib/pjax.min.js"></script>
+{{- $pjaxScript := resources.Get "js/loveit-pjax.js" | js.Build (dict "target" "es2020" "format" "iife" "minify" true) | fingerprint "sha256" -}}
+<script src="{{ $pjaxScript.RelPermalink }}" integrity="{{ $pjaxScript.Data.Integrity }}"></script>
+{{- end -}}

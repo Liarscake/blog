@@ -64,17 +64,18 @@ enableEmoji = true
     title = ""
 
 [params]
+  pjax = true
   # site default theme ["auto", "light", "dark"]
   # 网站默认主题 ["auto", "light", "dark"]
   defaultTheme = "auto"
   # public git repo url only then enableGitInfo is true
   # 公共 git 仓库路径，仅在 enableGitInfo 设为 true 时有效
-  gitRepo = ""
+  gitRepo = "github.com/Liarscake/blog"
   # which hash function used for SRI, when empty, no SRI is used
   # ["sha256", "sha384", "sha512", "md5"]
   # 哪种哈希函数用来 SRI, 为空时表示不使用 SRI
   # ["sha256", "sha384", "sha512", "md5"]
-  fingerprint = ""
+  fingerprint = "sha512"
   # date format
   # 日期格式
   dateFormat = "2006-01-02"
@@ -96,7 +97,7 @@ enableEmoji = true
     link = ""
     # author avatar shown in the post meta instead of the user icon (path under "static/" or "assets/", or URL)
     # 文章元信息中代替用户图标显示的作者头像 (位于 "static/" 或 "assets/" 下的路径, 或者 URL)
-    avatar = "Avatar.png"
+    avatar = "/Avatar.png"
     # job title of the author in the structured data (JSON-LD)
     # 结构化数据 (JSON-LD) 中作者的职位
     jobTitle = ""
@@ -148,7 +149,7 @@ enableEmoji = true
     enable = true
     # Custom content (HTML format is supported)
     # 自定义内容 (支持 HTML 格式)
-    custom = ""
+    custom = "<i>Oh, to see without my eyes.</i>"
     # whether to show Hugo and theme info
     # 是否显示 Hugo 和主题信息
     hugo = false
@@ -166,7 +167,7 @@ enableEmoji = true
     icp = ""
     # license info (HTML format is supported)
     # 许可协议信息 (支持 HTML 格式)
-    license= 'This work is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">'
+    license= '<br>本网站上的所有作品，<b>除非另有说明</b>，均使用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 进行授权。<br>All works on this website,<b> unless otherwise specified</b>, are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>'
 
   # Section (all posts) page config
   # Section (所有文章) 页面配置
@@ -291,7 +292,7 @@ enableEmoji = true
       gravatarEmail = ""
       # URL of avatar shown in home page
       # 主页显示头像的 URL
-      avatarURL = "Avatar.png"
+      avatarURL = "/Avatar.png"
       # title shown in home page (HTML format is supported)
       # 主页显示的网站标题 (支持 HTML 格式)
       title = "Liar's cake 的博客"
@@ -554,7 +555,7 @@ enableEmoji = true
     [params.page.music]
       # Meting API URL, supports :server, :type, :id, :auth and :r placeholders
       # Meting API 地址, 支持 :server, :type, :id, :auth 和 :r 占位符
-      api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r"
+      api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id"
     # Social share links in post page
     # 文章页面的分享信息设置
     [params.page.share]

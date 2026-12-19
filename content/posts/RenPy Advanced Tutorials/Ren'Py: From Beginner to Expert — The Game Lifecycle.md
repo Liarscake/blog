@@ -2,7 +2,7 @@
 date = '2026-12-18T20:56:22+08:00'
 draft = false
 title = "Ren'Py从入门到入土：游戏生命周期"
-slug = "RenPy-Game-Lifecycle"
+slug = "RenPy-Tutorial-1"
 tags = ["Ren'Py"]
 categories = ["Tutorial"]
 +++
@@ -50,7 +50,7 @@ categories = ["Tutorial"]
 
    * `command` - 运行指令，默认为`run`，接受的参数有：
 
-     * `run` - 运行游戏，其接受选项 `--wrap`，可以直接跳转到脚本的某行
+     * `run` - 运行游戏，其接受选项 `--warp`，可以直接跳转到脚本的某行
 
      * `lint` - 代码检查模式
 
