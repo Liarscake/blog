@@ -325,7 +325,7 @@ init 999 python:
             _ac_flag("developer-or-console")
 
         if getattr(renpy.game.args, "warp", None):
-            # _ac_flag("warp")
+            _ac_flag("warp")
 
         # 非 run 命令（lint/compile/自定义命令等）
         if getattr(renpy.game.args, "command", "run") != "run":
