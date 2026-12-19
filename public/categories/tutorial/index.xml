@@ -6,118 +6,12 @@
         <generator>Hugo -- gohugo.io</generator><language>zh-CN</language><managingEditor>lysandrareyes03@gmail.com (Liarscake)</managingEditor>
             <webMaster>lysandrareyes03@gmail.com (Liarscake)</webMaster><lastBuildDate>Fri, 18 Dec 2026 20:56:22 &#43;0800</lastBuildDate><atom:link href="https://www.liarscake.com/categories/tutorial/index.xml" rel="self" type="application/rss+xml" /><item>
     <title>Ren&#39;Py从入门到入土：游戏生命周期</title>
-    <link>https://www.liarscake.com/renpy-from-beginner-to-expert-the-game-lifecycle/</link>
+    <link>https://www.liarscake.com/posts/renpy-game-lifecycle/</link>
     <pubDate>Fri, 18 Dec 2026 20:56:22 &#43;0800</pubDate>
     <author>lysandrareyes03@gmail.com (Liarscake)</author>
-    <guid>https://www.liarscake.com/renpy-from-beginner-to-expert-the-game-lifecycle/</guid>
-    <description><![CDATA[<p>在开始前，需要提醒的是，这个系列并不真的是从<strong>入门</strong>开始，而是作为对于《DDLC Mod开发指南》之后的提升篇，涉及到对于Ren&rsquo;Py的底层逻辑与代码改动，需要一定的Ren&rsquo;Py开发经验与Python基础。对于初入者，本系列将不会对入门Ren&rsquo;Py与Mod开发有任何的帮助，您应该在阅读《DDLC Mod开发指南》后阅读本系列。本系列旨在通过对Ren&rsquo;Py底层代码的解读与介绍为想要提升自己的编程能力的人提供帮助。</p>
-<p>同时需要注意的是，本章将以Ren&rsquo;Py 7.6.1的源码作为基础。</p>
-<hr>
-<p>欢迎来到Ren&rsquo;Py从入门到入土系列的第一章：游戏生命周期。了解游戏生命周期有助于我们理解Ren&rsquo;Py的底层运行逻辑，便于我们后面对Ren&rsquo;Py的一系列魔改与Mod的制作。</p>
-<p>在Ren&rsquo;Py文档中，我们可以找到有关游戏生命周期的文章：<a href="https://doc.renpy.cn/zh-CN/lifecycle.html" target="_blank" rel="noopener noreferrer ">Ren’Py游戏的生命周期(lifecycle)</a>。</p>
-<p>然而文档中对于生命周期的介绍是不全面的、缺失的。因此在本章中，我们将通过挖掘Ren&rsquo;Py的运行流程的方式，从游戏的启动切入，去探寻Ren&rsquo;Py真正的生命周期。利用这些流程，我们也能做一些进阶的操作（例如通过向游戏传递参数进入隐藏剧情等）。</p>
-<p>首先，让我们将目光聚焦到游戏根目录中生成的<code>*.py</code>文件。</p>
-<p>这是一切的起点，当我们点击可执行文件时，首先会根据运行平台在<code>/lib/</code>查找对应的Python可执行文件，并将根目录下的<code>*.py</code>作为参数传递给Python运行。</p>
-<p>随后，在<code>*.py</code>文件中主要干了三件事：</p>
-<ul>
-<li>定义游戏的基础目录(<code>basedir</code>)；</li>
-<li>添加Ren&rsquo;Py的系列模块（Module）；</li>
-<li>导入<code>renpy.bootstrap.bootstrap</code>并执行。</li>
-</ul>
-<p><code>renpy.bootstrap.bootstrap</code>属于文档中启动阶段，在其中，Ren&rsquo;Py主要干了：</p>
-<ol>
-<li>
-<p>检测游戏基础目录下是否存在<code>environment.txt</code>文件，如果存在则运行其中的代码并将运行后的命名空间中的变量同步到<code>os.environ</code>中；</p>
-</li>
-<li>
-<p>解析传递的参数与选项：</p>
-<p>其中，位置参数按照顺序有：</p>
-<ul>
-<li>
-<p><code>basedir</code> - 定义游戏的基础目录，会覆盖之前定义的<code>basedir</code>变量</p>
-</li>
-<li>
-<p><code>command</code> - 运行指令，默认为<code>run</code>，接受的参数有：</p>
-<ul>
-<li>
-<p><code>run</code> - 运行游戏，其接受选项 <code>--wrap</code>，可以直接跳转到脚本的某行</p>
-</li>
-<li>
-<p><code>lint</code> - 代码检查模式</p>
-</li>
-<li>
-<p><code>compile</code> - 编译游戏脚本</p>
-</li>
-<li>
-<p><code>rmpersistent</code> - 清除持久化数据</p>
-</li>
-<li>
-<p><code>quit</code> - 退出</p>
-</li>
-<li>
-<p><code>load-test</code> - 测试加载时间</p>
-</li>
-</ul>
-</li>
-</ul>
-<p>选项有：</p>
-<ul>
-<li><code>--savedir</code> - 指定存取目录</li>
-<li><code>--trace [0|1|2]</code> - 输出所有的 call/line 到 trace.txt 文件中</li>
-<li><code>--version</code> - 显示Ren&rsquo;Py版本</li>
-<li><code>--compile</code> - 强制编译脚本</li>
-<li><code>--keep-orphan-rpyc</code> - 防止编译脚本时自动删除孤立的<code>*.rpyc</code></li>
-<li><code>--safe-mode</code> - 强制进入安全模式，供玩家进行切换渲染器、调整帧率等操作</li>
-</ul>
-<p>值得注意的是，我们发现<code>renpy.exe</code>似乎并不会将其接受到的参数传递给Python可执行文件，因此若想要将参数传递给Ren&rsquo;Py必须使用以下方式传递：（假设当前工作目录为游戏根目录）</p>
-<div class="code-block open" style="counter-reset: code-block 0">
-    <div class="code-header language-shell">
-        <button type="button" class="code-title link-like" aria-expanded="true" aria-label="shell"><svg class="icon arrow" viewBox="0 0 256 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M247.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L179.2 256 41.9 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></button>
-        <span class="ellipses"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg></span>
-        <button type="button" class="line-numbers-toggle link-like" title="行号" aria-label="行号" aria-pressed="false"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M0 72C0 58.8 10.7 48 24 48l48 0c13.3 0 24 10.7 24 24l0 104 24 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-96 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l24 0 0-80-24 0C10.7 96 0 85.3 0 72zM30.4 301.2C41.8 292.6 55.7 288 70 288l4.9 0c33.7 0 61.1 27.4 61.1 61.1 0 19.6-9.4 37.9-25.2 49.4l-24 17.5 33.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-90.7 0C13.1 464 0 450.9 0 434.7 0 425.3 4.5 416.5 12.1 411l70.5-51.3c3.4-2.5 5.4-6.4 5.4-10.6 0-7.2-5.9-13.1-13.1-13.1L70 336c-3.9 0-7.7 1.3-10.8 3.6L38.4 355.2c-10.6 8-25.6 5.8-33.6-4.8S-1 324.8 9.6 316.8l20.8-15.6zM224 64l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 160l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg></button>
-        <button type="button" class="wrap-toggle link-like" title="自动换行" aria-label="自动换行" aria-pressed="false"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1em" aria-hidden="true"><path d="M2 3.5h12M2 8h9.25a2.5 2.5 0 0 1 0 5H8M2 12.5h3.5M9.75 11.25 8 13l1.75 1.75"/></svg></button>
-        <button type="button" class="copy link-like" title="复制到剪贴板" aria-label="复制到剪贴板" data-copied="成功" data-copy-failed="失败"><svg class="icon" viewBox="0 0 448 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l133.5 0c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3L400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-197.5c0-17-6.7-33.3-18.7-45.3L370.7 18.7C358.7 6.7 342.5 0 325.5 0L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-16-48 0 0 16c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l16 0 0-48-16 0z"/></svg></button><span class="copy-status" role="status"></span>
-    </div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-shell" data-lang="shell"><span class="line"><span class="cl">./lib/&lt;对应平台&gt;/&lt;对应Python可执行文件&gt; &lt;.py文件&gt; . <span class="nv">command</span><span class="o">=</span>&lt;参数&gt;</span></span></code></pre></div></div>
-</li>
-<li>
-<p>设置<code>gamedir</code>：Ren&rsquo;Py会依次遍历<code>game</code>、<code>data</code>、<code>launcher/game</code>三个目录，只要访问成功其中一个目录就将<code>gamedir</code>赋值为该目录；</p>
-</li>
-<li>
-<p>显示<code>presplash</code>界面；</p>
-</li>
-<li>
-<p>导入<code>renpy</code>模块与所有子模块；</p>
-</li>
-<li>
-<p>初始化<code>import</code>：将<code>python-packages</code>与<code>gamedir</code>添加至Python模块搜索目录中；</p>
-</li>
-<li>
-<p>初始化游戏相关变量，包括<code>config.basedir</code>、<code>config.gamedir</code>等；</p>
-</li>
-<li>
-<p>使用 try-except 进入死循环：</p>
-<ul>
-<li>
-<p>使用 try-except 进入<code>renpy.main.main()</code></p>
-<ul>
-<li>
-<p>接受到<code>renpy.game.QuitException</code>时：如果 Exception 中 <code>relaunch</code> 最终运算值为True，则将启动子进程并将可执行文件传递给子进程；</p>
-</li>
-<li>
-<p>接受到<code>renpy.game.UtterRestartException</code>时：执行<code>renpy.reload_all</code>函数；</p>
-<p><code>reload_all</code>函数会重置一切变量，再次初始化加载器的<code>import</code></p>
-</li>
-<li>
-<p>对于其他任何异常，都会触发<code>sys.exit</code>。</p>
-</li>
-</ul>
-</li>
-<li>
-<p>游戏结束后，清理所有变量，对游戏进行收尾处理；</p>
-</li>
-</ul>
-</li>
-</ol>]]></description>
+    <guid>https://www.liarscake.com/posts/renpy-game-lifecycle/</guid>
+    <description><![CDATA[<h1 id="before-beginning">Before Beginning</h1>
+<p>在开始前，需要提醒的是，这个系列并不真的是从<strong>入门</strong>开始，而是作为对于《 DDLC Mod 开发指南》之后的提升篇，涉及到对于 Ren&rsquo;Py 的底层逻辑与代码改动，需要一定的 Ren&rsquo;Py 开发经验与 Python 基础。对于初入者，本系列将不会对入门 Ren&rsquo;Py 与 Mod 开发有任何的帮助，您应该在阅读《 DDLC Mod 开发指南》后阅读本系列。本系列旨在通过对 Ren&rsquo;Py 底层代码的解读与介绍为想要提升自己的编程能力的人提供帮助。</p>]]></description>
 </item>
 </channel>
 </rss>

@@ -1,12 +1,6 @@
 baseURL = 'https://www.liarscake.com/'
-locale = 'zh-CN'
 title = "Liar's cake 的博客"
 theme = 'LoveIt'
-
-[caches]
-  [caches.images]
-    dir = ':cacheDir/images'
-
 
 # 网站语言, 仅在这里 CN 大写 ["en", "zh-CN", "fr", "pl", ...]
 locale = "zh-CN"
@@ -790,10 +784,10 @@ enableEmoji = true
   [params.analytics]
     # Google Analytics
     [params.analytics.google]
-      id = ""
+      id = "G-RKD2LW5TDP"
       # whether to respect the browser’s “do not track” setting
       # 是否遵循浏览器的 “Do Not Track” 设置
-      respectDoNotTrack = false
+      respectDoNotTrack = true
     # Fathom Analytics
     [params.analytics.fathom]
       id = ""
@@ -871,7 +865,7 @@ enableEmoji = true
 # Permalinks 配置
 [Permalinks]
   # posts = ":year/:month/:contentbasename"
-  posts = ":contentbasename"
+  posts = "/posts/:slug"
 
 # 隐私信息配置
 [privacy]
@@ -898,3 +892,7 @@ enableEmoji = true
   page = ["HTML", "markdown"]
   section = ["HTML", "RSS"]
   taxonomy = ["HTML", "RSS"]
+
+[caches]
+  [caches.images]
+    dir = ':cacheDir/images'

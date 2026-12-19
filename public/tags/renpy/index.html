@@ -46,8 +46,14 @@
             window.addEventListener('storage', event => { if (event.key === 'theme' || event.key === null) applyTheme(); });
             window.addEventListener('pageshow', event => { if (event.persisted) applyTheme(); });
              
-            window.addEventListener('beforeprint', () => paint(false));
-            window.addEventListener('afterprint', repaint);
+            window.addEventListener('beforeprint', () => {
+              document.body.setAttribute('data-printing', '');
+              paint(false);
+            });
+            window.addEventListener('afterprint', () => {
+              document.body.removeAttribute('data-printing');
+              repaint();
+            });
           })();
         </script>
 
@@ -117,7 +123,7 @@
 </dialog>
 <main class="main" id="main-content" tabindex="-1">
                 <div class="container"><div class="page archive"><h2 class="single-title title-pulse"><svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M32.5 96l0 149.5c0 17 6.7 33.3 18.7 45.3l192 192c25 25 65.5 25 90.5 0L483.2 333.3c25-25 25-65.5 0-90.5l-192-192C279.2 38.7 263 32 246 32L96.5 32c-35.3 0-64 28.7-64 64zm112 16a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>&nbsp;Ren&#39;Py</h2><h3 class="group-title">2026</h3><article class="archive-item">
-                        <a href="/renpy-from-beginner-to-expert-the-game-lifecycle/" class="archive-item-link">Ren&#39;Py从入门到入土：游戏生命周期</a>
+                        <a href="/posts/renpy-game-lifecycle/" class="archive-item-link">Ren&#39;Py从入门到入土：游戏生命周期</a>
                         <span class="archive-item-date">12-18</span>
                     </article></div></div>
             </main><footer class="footer">
@@ -133,5 +139,17 @@
         <div id="fixed-buttons-hidden"><a href="#" id="view-comments" class="fixed-button" title="查看评论">
                 <svg class="icon" viewBox="0 0 512 512" fill="currentColor" width="1.25em" height="1em" aria-hidden="true"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path d="M512 240c0 132.5-114.6 240-256 240-37.1 0-72.3-7.4-104.1-20.7L33.5 510.1c-9.4 4-20.2 1.7-27.1-5.8S-2 485.8 2.8 476.8l48.8-92.2C19.2 344.3 0 294.3 0 240 0 107.5 114.6 0 256 0S512 107.5 512 240z"/></svg>
             </a>
-        </div><link rel="modulepreload" href="/js/features/typeit.js"><script src="https://cdn.jsdelivr.net/npm/typeit@8.8.7/dist/index.umd.js"></script><script>window.config={"data":{"id-1":"Liar's cake 的博客","id-2":"Liar's cake 的博客"},"search":{"fuseIndexURL":"/index.json","fuseOpts":{"distance":100,"findAllMatches":false,"ignoreLocation":true,"isCaseSensitive":false,"location":0,"minMatchCharLength":2,"threshold":0.3},"fuseURL":"https://cdn.jsdelivr.net/npm/fuse.js@7.5.0/dist/fuse.min.mjs","highlightTag":"em","maxResultLength":10,"noResultsFound":"没有找到结果","snippetLength":30,"type":"fuse"},"typeit":{"cursorChar":"|","cursorSpeed":1000,"data":{"id-1":["id-1"],"id-2":["id-2"]},"duration":-1,"speed":100}};if(document.readyState==="loading"){window.loveitStart=null;document.addEventListener("DOMContentLoaded",function(){var s=window.loveitStart;window.loveitStart=true;if(typeof s==="function")s()})}else window.loveitStart=true;</script><script src="/js/theme.js" type="module"></script></body>
+        </div><link rel="modulepreload" href="/js/features/typeit.js"><script src="https://cdn.jsdelivr.net/npm/typeit@8.8.7/dist/index.umd.js"></script><script>window.config={"data":{"id-1":"Liar's cake 的博客","id-2":"Liar's cake 的博客"},"search":{"fuseIndexURL":"/index.json","fuseOpts":{"distance":100,"findAllMatches":false,"ignoreLocation":true,"isCaseSensitive":false,"location":0,"minMatchCharLength":2,"threshold":0.3},"fuseURL":"https://cdn.jsdelivr.net/npm/fuse.js@7.5.0/dist/fuse.min.mjs","highlightTag":"em","maxResultLength":10,"noResultsFound":"没有找到结果","snippetLength":30,"type":"fuse"},"typeit":{"cursorChar":"|","cursorSpeed":1000,"data":{"id-1":["id-1"],"id-2":["id-2"]},"duration":-1,"speed":100}};if(document.readyState==="loading"){window.loveitStart=null;document.addEventListener("DOMContentLoaded",function(){var s=window.loveitStart;window.loveitStart=true;if(typeof s==="function")s()})}else window.loveitStart=true;</script><script src="/js/theme.js" type="module"></script><script>
+            var doNotTrack = false;
+            if ( true ) {
+                var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+                var doNotTrack = (dnt == "1" || dnt == "yes");
+            }
+            if (!doNotTrack) {
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-RKD2LW5TDP');
+            }
+        </script><script src="https://www.googletagmanager.com/gtag/js?id=G-RKD2LW5TDP" async></script></body>
 </html>
