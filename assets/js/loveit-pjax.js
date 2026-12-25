@@ -1,14 +1,15 @@
-// PJAX support for LoveIt 0.4.4: swaps main.main, then re-initializes the
+// PJAX support for LoveIt 0.4.5: swaps main.main, then re-initializes the
 // page-level theme features and loads assets the new page needs.
 import Theme from './core.js';
 import initToc from './features/toc.js';
 import initCode from './features/code.js';
-import initGallery from './features/gallery.js';
+import initLightbox from './features/lightbox.js';
 import initMath from './features/math.js';
 import initDiagrams from './features/mermaid.js';
 import initEcharts from './features/echarts.js';
+import initTypeit from './features/typeit.js';
 import initMapbox from './features/mapbox.js';
-import { getScrollTop, prefersReducedMotion } from './util.js';
+import { getScrollTop } from './util.js';
 
 const SELECTORS = ['title', 'main.main'];
 const LINK_SELECTOR = [
@@ -345,98 +346,6 @@ function initCommentsPage(theme, cleanups) {
     observer.observe(root);
 }
 
-function initTypeitPage(theme, root, cleanups) {
-    const typeitConfig = theme.config.typeit;
-    if (!typeitConfig || !typeitConfig.data) return;
-    const groups = Object.values(typeitConfig.data)
-        .map(group => group.filter(id => {
-            const element = document.getElementById(id);
-            return element && root.contains(element);
-        }))
-        .filter(group => group.length > 0);
-    if (!groups.length) return;
-    const data = theme.data || {};
-    if (prefersReducedMotion()) {
-        for (const id of groups.flat()) {
-            const element = document.getElementById(id);
-            if (!element) continue;
-            const strings = data[id];
-            const html = Array.isArray(strings) ? strings.join('<br>') : (strings ?? '');
-            if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
-                const template = document.createElement('template');
-                template.innerHTML = html;
-                element.value = template.content.textContent;
-            } else {
-                element.innerHTML = html;
-            }
-        }
-        return;
-    }
-    if (typeof window.TypeIt !== 'function') {
-        console.error('LoveIt PJAX: TypeIt is not loaded.');
-        return;
-    }
-    const speed = typeitConfig.speed ? typeitConfig.speed : 100;
-    const cursorSpeed = typeitConfig.cursorSpeed ? typeitConfig.cursorSpeed : 1000;
-    const cursorChar = typeitConfig.cursorChar ? typeitConfig.cursorChar : '|';
-    const instances = new Set();
-    const destroyTimers = new Set();
-    cleanups.push(() => {
-        for (const timer of destroyTimers) window.clearTimeout(timer);
-        destroyTimers.clear();
-        for (const instance of instances) {
-            try {
-                instance.destroy();
-            } catch (_err) {
-                // Already destroyed.
-            }
-        }
-        instances.clear();
-    });
-    const startGroup = group => {
-        const typeOne = index => {
-            const id = group[index];
-            const element = document.getElementById(id);
-            if (!element || !root.contains(element)) return;
-            const instance = new window.TypeIt(`#${id}`, {
-                strings: data[id],
-                speed: speed,
-                cursorSpeed: cursorSpeed,
-                cursorChar: cursorChar,
-                lifeLike: true,
-                waitUntilVisible: true,
-                afterComplete: current => {
-                    instances.delete(current);
-                    if (index === group.length - 1) {
-                        if (typeitConfig.duration >= 0) {
-                            const timer = window.setTimeout(() => {
-                                destroyTimers.delete(timer);
-                                try {
-                                    current.destroy();
-                                } catch (_err) {
-                                    // Already destroyed.
-                                }
-                            }, typeitConfig.duration);
-                            destroyTimers.add(timer);
-                        }
-                        return;
-                    }
-                    try {
-                        current.destroy();
-                    } catch (_err) {
-                        // Already destroyed.
-                    }
-                    typeOne(index + 1);
-                },
-            });
-            instances.add(instance);
-            instance.go();
-        };
-        typeOne(0);
-    };
-    groups.forEach(startGroup);
-}
-
 let prismHookRegistered = false;
 
 const isPrismWrappableLanguage = language => {
@@ -546,6 +455,33 @@ const initPrismPage = root => {
     }
 };
 
+const initTypeitPage = (theme, root) => {
+    const typeitConfig = theme.config.typeit;
+    if (!typeitConfig || !typeitConfig.data) return;
+    const groups = {};
+    for (const [key, group] of Object.entries(typeitConfig.data)) {
+        const ids = group.filter(id => {
+            const element = document.getElementById(id);
+            return element && root.contains(element);
+        });
+        if (ids.length) groups[key] = ids;
+    }
+    if (!Object.keys(groups).length) return;
+    for (const ids of Object.values(groups)) {
+        for (const id of ids) {
+            const element = document.getElementById(id);
+            if (!element) continue;
+            if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) element.value = '';
+            else element.replaceChildren();
+        }
+    }
+    initTypeit({
+        config: { ...theme.config, typeit: { ...typeitConfig, data: groups } },
+        data: theme.data,
+        isDark: theme.isDark,
+    });
+};
+
 const safe = (label, fn) => {
     try {
         fn();
@@ -557,17 +493,15 @@ const safe = (label, fn) => {
 const initPage = (theme, root, cleanups, autoInitScripts, newDoc, baseUrl) => {
     const config = theme.config;
     safe('raw', () => theme.initRaw());
-    safe('twemoji', () => theme.initTwemoji());
-    safe('details', () => theme.initDetails());
     if (root.querySelector('.code-block')) safe('code', () => initCode());
     safe('prism', () => initPrismPage(root));
-    if (config.lightgallery) safe('gallery', () => initGallery());
+    if (config.lightbox) safe('lightbox', () => initLightbox(theme));
     if (config.math) safe('math', () => initMath(theme));
     if (config.mermaid || (typeof window.mermaid !== 'undefined' && root.querySelector('.mermaid'))) {
         safe('mermaid', () => initDiagrams(theme));
     }
     if (config.echarts) safe('echarts', () => initEcharts(theme));
-    if (config.typeit) safe('typeit', () => initTypeitPage(theme, root, cleanups));
+    if (config.typeit) safe('typeit', () => initTypeitPage(theme, root));
     if (config.mapbox) safe('mapbox', () => initMapbox(theme));
 
     if (root.querySelector('[data-sharer]')) {
@@ -602,7 +536,10 @@ const syncChrome = newDoc => {
         menuToggle.setAttribute('aria-expanded', 'false');
     }
     const mobileMenu = document.getElementById('menu-mobile');
-    if (mobileMenu) mobileMenu.classList.remove('active');
+    if (mobileMenu) {
+        mobileMenu.classList.remove('active');
+        mobileMenu.inert = true;
+    }
     document.body.classList.remove('blur');
 
     const viewComments = document.getElementById('view-comments');
@@ -819,6 +756,12 @@ const startPjax = () => {
         renderedPageUrl = normalizeUrl(window.location.href, window.location.href);
         syncChrome(newDoc);
         trackPageView();
+
+        // In LoveIt 0.4.5 ECharts lives in a template outside main.main; bring it over for PJAX pages.
+        if (config.echarts && !document.querySelector('template.echarts-assets') && !(window.echarts && window.echarts.init)) {
+            const template = newDoc.querySelector('template.echarts-assets');
+            if (template) document.body.appendChild(document.importNode(template, true));
+        }
 
         const baseUrl = (request && request.responseURL) || window.location.href;
         (async () => {

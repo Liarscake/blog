@@ -1,3 +1,4 @@
+// Site copy for PJAX (LoveIt 0.4.5): guards callbacks from a page that has already been replaced.
 import { forEach, isTocStatic } from '../util.js';
 
 // The table of contents of a post (layouts/posts/single.html): kept in the article on
@@ -8,7 +9,6 @@ export default function initToc(theme) {
     // The scroll handler of the current placement; each placement measures the page anew.
     let onScroll;
     const place = () => {
-        // A previous page's pending callbacks must not touch the new page's TOC.
         if (!$tocCore.isConnected) return;
         if (onScroll) theme.scrollEventSet.delete(onScroll);
         onScroll = undefined;
@@ -112,6 +112,10 @@ export default function initToc(theme) {
     };
     place();
     theme.resizeEventSet.add(place);
+    // Folding a block moves the end of the article, where the TOC stops, without a scroll.
+    new ResizeObserver(() => {
+        if ($tocCore.isConnected) onScroll?.();
+    }).observe(document.getElementsByClassName('page')[0]);
     // The theme starts before the DOMContentLoaded handlers of later scripts, which can change
     // the header, and before images and web fonts have loaded: place the TOC again then.
     if (document.readyState !== 'complete') window.addEventListener('load', place, { once: true });

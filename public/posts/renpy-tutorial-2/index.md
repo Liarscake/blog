@@ -1,5 +1,7 @@
 # Ren'Py从入门到入土：作弊与反作弊
 
+URL: https://www.liarscake.com/posts/renpy-tutorial-2/
+Published: 2026-12-19
 
 在开始前，需要提醒的是，这个系列并不真的是从**入门**开始，而是作为对于《 DDLC Mod 开发指南》之后的提升篇，涉及到对于 Ren'Py 的底层逻辑与代码改动，需要一定的 Ren'Py 开发经验与 Python 基础。对于初入者，本系列将不会对入门 Ren'Py 与 Mod 开发有任何的帮助，您应该在阅读《 DDLC Mod 开发指南》后阅读本系列。本系列旨在通过对 Ren'Py 底层代码的解读与介绍为想要提升自己的编程能力的人提供帮助。
 
@@ -244,9 +246,9 @@ init 999 python:
     config.keymap["console"] = []
 ```
 
-{{< admonition type=hint title="为什么是 `init 999`？" >}}
-`config.console` 在 `00console.rpy` 里在 -1500 中定义的，实例在 1701 创建的。因此，把关闭动作放在 999，即可以保证它晚于所有游戏脚本的常规 init，又可以让它早于控制台实例的创建。
-{{< /admonition >}}
+> **为什么是 `init 999`？**
+>
+> `config.console` 在 `00console.rpy` 里在 -1500 中定义的，实例在 1701 创建的。因此，把关闭动作放在 999，即可以保证它晚于所有游戏脚本的常规 init，又可以让它早于控制台实例的创建。
 
 `config.keymap["console"] = []` 通过清空快捷键的方式阻止开启控制台。
 
@@ -470,9 +472,7 @@ _ac_set("points", 0)
 
 ---
 
-## 0x04 实战：一份可改造的 `zz_anticheat.rpy`
-
-下面把前面的内容整理成一份可以直接放进项目的模板。它演示的是思路，不是万能药；请按自己的游戏结构修改。
+## 0x04 实战
 
 ```rpy
 # game/zz_anticheat.rpy
@@ -553,4 +553,3 @@ init 999 python:
 - Ren'Py 文档：Lifecycle of a Running Ren'Py Game、Developer Tools、Command Line Interface、Security、Environment Variables、Saving/ Loading/ Rollback、Configuration Variables
 - Ren'Py 7.6.1 源码：`renpy/savetoken.py`、`renpy/main.py`、`renpy/loader.py`、`renpy/script.py`、`renpy/loadsave.py`、`renpy/arguments.py`、`renpy/config.py`、`renpy.py`
 - Ren'Py 7.6.1 公共脚本：`renpy/common/00start.rpy`、`renpy/common/00console.rpy`、`renpy/common/00keymap.rpy`
-

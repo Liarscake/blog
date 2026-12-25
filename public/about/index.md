@@ -1,5 +1,8 @@
 # 关于
 
+URL: https://www.liarscake.com/about/
+Published: 2026-12-18
+
 你好。
 
 我是 Liarscake，你可以称呼我为 Liarscake、PartyParrot、pp（？）。

@@ -466,6 +466,8 @@ enableEmoji = true
     # whether to show the full text content in RSS
     # 是否在 RSS 中显示全文内容
     rssFullText = false
+    # Share buttons of the posts, in order (see assets/data/share.yml)
+    share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
     # Table of the contents config
     # 目录配置
     [params.page.toc]
@@ -556,39 +558,6 @@ enableEmoji = true
       # Meting API URL, supports :server, :type, :id, :auth and :r placeholders
       # Meting API 地址, 支持 :server, :type, :id, :auth 和 :r 占位符
       api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id"
-    # Social share links in post page
-    # 文章页面的分享信息设置
-    [params.page.share]
-      enable = true
-      X = true
-      Threads = true
-      Facebook = true
-      Linkedin = false
-      Whatsapp = false
-      Pinterest = false
-      Tumblr = false
-      HackerNews = true
-      Reddit = false
-      VK = false
-      Buffer = false
-      Xing = false
-      Line = true
-      Instapaper = false
-      Flipboard = false
-      Weibo = true
-      Blogger = false
-      Odnoklassniki = false
-      Evernote = false
-      Trello = false
-      Diaspora = true
-      Mix = false
-      Telegram = true
-      Bluesky = false
-      Email = false
-      Douban = false
-      Qzone = false
-      Pinboard = false
-      WordPress = false
     # Comment config
     # 评论系统设置
     [params.page.comment]

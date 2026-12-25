@@ -1,9 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import url("https://cdn.jsdelivr.net/npm/prismjs@1.30.0/themes/prism.min.css");
 
-$header-title-font-family: Inter, Sarasa Gothic SC;
-$global-font-family: Inter, Sarasa Gothic SC;
-$code-font-family: Sarasa Fixed SC, monospace;
+:root{
+  --header-title-font-family: Inter, Sarasa Gothic SC;
+  --global-font-family: Inter, Sarasa Gothic SC;
+  --code-font-family: Sarasa Fixed SC, monospace;
+}
 
 /* 行内代码块 */
 code {
@@ -91,19 +93,19 @@ padding-right: 0rem;
 /* PrismJS 主题适配 */
 pre[class*="language-"],
 code[class*="language-"] {
-  font-family: $code-font-family;
+  font-family: var(--code-font-family);
   font-size: .875rem;
 }
 
 pre[class*="language-"] {
-  background: $code-background-color;
+  background: var(--code-background-color);
 }
 
 [theme="dark"] pre[class*="language-"],
 [theme="dark"] code[class*="language-"] {
   color: #a9b2c0;
   text-shadow: none;
-  background: $code-background-color-dark;
+  background: var(--code-background-color);
 }
 
 [theme="dark"] pre[class*="language-"] .token.comment,

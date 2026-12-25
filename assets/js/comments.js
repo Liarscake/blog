@@ -1,9 +1,10 @@
+// Site copy for PJAX (LoveIt 0.4.5): exposes a stop hook so the PJAX controller can
+// retire the initial page's observer and hashchange listener when main.main is replaced.
 // Starts the comment system of the page when the reader gets near the comments, so that a
 // visit that does not reach them loads none of it. Until then, its scripts and styles are in
 // a <template> (layouts/_partials/comment.html), whose content the browser does not load.
-//
-// Site copy for PJAX (LoveIt 0.4.4): exposes a stop function so the PJAX controller can
-// retire the initial page's observer and hashchange listener when main.main is replaced.
+
+import { insertAssets } from './util.js';
 
 // Gitalk, giscus and utterances send the reader back with one of these after signing in.
 const SIGN_IN_PARAMS = ['code', 'giscus', 'utterances'];
@@ -25,35 +26,21 @@ const isRequested = root => {
     return !target || root.contains(target);
 };
 
-// Puts the scripts and styles of the comment system in the page, in place of the template.
-// Resolves once each has loaded or failed: a feature without its library reports the error.
-const insertAssets = root => {
-    const template = root.querySelector('template.comment-assets');
-    if (!template) return Promise.resolve();
-    const content = document.importNode(template.content, true);
-    const assets = [...content.querySelectorAll('script[src]:not([nomodule]), link[rel~="stylesheet"]')];
-    const loaded = assets.map(element => new Promise(resolve => {
-        // Inserted scripts are async by default; these run in order, as in the page.
-        if (element.localName === 'script') element.async = false;
-        element.addEventListener('load', resolve);
-        element.addEventListener('error', resolve);
-    }));
-    template.replaceWith(content);
-    return Promise.all(loaded);
-};
-
-// assets/css/_partial/_single/_comment.scss keeps a screen of room for the comments, so that a
+// assets/css/_partial/_single/_comment.css keeps a screen of room for the comments, so that a
 // jump to them ends at their top although they are not there yet. Gives the room back once that
 // does not scroll the page: when the page can be scrolled as far as it is without the part of
 // the room that the comments leave empty. Few comments never fill it, so a reader who is at the
-// end of the page keeps it until they scroll up. Returns a function that stops waiting.
+// end of the page keeps it until they scroll up.
 const releaseRoom = root => {
     const comment = root.querySelector('.comment');
     const page = document.documentElement;
-    let observer;
     let released = false;
     const release = () => {
         if (released) return;
+        if (!root.isConnected || !comment.isConnected) {
+            stop();
+            return;
+        }
         const end = root.getBoundingClientRect().bottom - parseFloat(getComputedStyle(root).paddingBottom);
         const empty = end - comment.getBoundingClientRect().bottom;
         // 0 on a page that fits on the screen. The heights of the page are rounded.
@@ -65,15 +52,16 @@ const releaseRoom = root => {
         root.removeAttribute('data-pending');
     };
     // Calls back at first too, and then as the comments show.
-    observer = new ResizeObserver(release);
+    const observer = new ResizeObserver(release);
     observer.observe(comment);
     window.addEventListener('scroll', release, { passive: true });
-    return () => {
+    function stop() {
         if (released) return;
         released = true;
         observer.disconnect();
         window.removeEventListener('scroll', release);
-    };
+    }
+    return stop;
 };
 
 export default function initComments(theme, systems) {
@@ -89,13 +77,15 @@ export default function initComments(theme, systems) {
     let stopped = false;
     let releaseTimer = 0;
     let stopRelease = null;
-
     const start = requested => {
         if (started || stopped) return;
         started = true;
         observer.disconnect();
         window.removeEventListener('hashchange', onHashChange);
-        const assets = insertAssets(root);
+        const template = root.querySelector('template.comment-assets');
+        // The Telegram widget reads its options from its script, once.
+        if (theme.isDark) template?.content.querySelector('script[data-comments-app-website]')?.setAttribute('data-dark', '1');
+        const assets = insertAssets(template);
         // The module of the comment system downloads beside its library, and starts after it.
         theme.start(systems.map(system => ({
             ...system,
