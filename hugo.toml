@@ -167,7 +167,7 @@ enableEmoji = true
     icp = ""
     # license info (HTML format is supported)
     # 许可协议信息 (支持 HTML 格式)
-    license= '<br>本网站上的所有作品，<b>除非另有说明</b>，均使用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 进行授权。<br>All works on this website,<b> unless otherwise specified</b>, are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>'
+    license= '<br>本网站上的所有文字作品，<b>除非另有说明</b>，均使用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 进行授权。<br>All text contents on this website,<b> unless otherwise specified</b>, are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>'
 
   # Section (all posts) page config
   # Section (所有文章) 页面配置
