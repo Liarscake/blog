@@ -324,7 +324,7 @@ enableEmoji = true
   # Social config in home page
   # 主页的社交信息设置
   [params.social]
-    GitHub = "https://github.com/Liarscake/"
+    GitHub = "Liarscake"
     Linkedin = ""
     X = ""
     Instagram = ""
@@ -402,7 +402,7 @@ enableEmoji = true
     Threads = ""
     LeetCode = ""
     LeetCodeCN = ""
-    Email = "mailto:lysandrareyes03@gmail.com"
+    Email = "pp_elpromax@outlook.com"
     Phone = ""
     RSS = ""
 
