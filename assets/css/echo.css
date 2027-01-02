@@ -1847,6 +1847,36 @@ body[theme="dark"] {
 }
 
 @media only screen and (max-width: 899px) {
+  .echo-facts {
+    grid-auto-flow: dense;
+    gap: 0.5rem 0.875rem;
+    margin-top: 0.875rem;
+    padding-top: 0.75rem;
+  }
+
+  .echo-fact {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 0.375rem;
+  }
+
+  .echo-fact--wide {
+    grid-column: 1 / -1;
+  }
+
+  .echo-fact dt {
+    margin: 0;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  .echo-fact dd {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
   .echo-hero {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
@@ -1882,6 +1912,108 @@ body[theme="dark"] {
     width: 100%;
     max-width: none;
     flex: none;
+  }
+}
+
+@media only screen and (max-width: 899px) and (max-height: 720px) {
+  .echo-grabber {
+    display: none;
+  }
+
+  .echo-sheet-body {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .echo-sheet-layout {
+    grid-template-columns: clamp(4rem, 18vw, 5rem) minmax(0, 1fr);
+  }
+
+  .echo-overview {
+    margin-top: 0.875rem;
+    padding-top: 0.75rem;
+  }
+
+  .echo-overview-header {
+    margin-bottom: 0.25rem;
+  }
+
+  .echo-page .echo-overview-credit {
+    margin-top: 0.5rem;
+  }
+
+  .echo-tags,
+  .echo-review-entry {
+    margin-top: 0.75rem;
+  }
+
+  .echo-sheet-actions {
+    padding-top: 0.75rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .echo-review-view {
+    padding-top: 1rem;
+  }
+}
+
+@media only screen and (max-width: 899px) and (max-height: 600px) {
+  .echo-sheet-kicker {
+    margin-bottom: 0.375rem;
+  }
+
+  .echo-sheet-title {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .echo-sheet-original {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.125rem;
+  }
+
+  .echo-facts {
+    gap: 0.375rem 0.75rem;
+    margin-top: 0.625rem;
+    padding-top: 0.625rem;
+  }
+
+  .echo-fact dd {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .echo-overview {
+    margin-top: 0.625rem;
+    padding-top: 0.5rem;
+  }
+
+  .echo-overview-header {
+    min-height: 1.75rem;
+    margin-bottom: 0;
+  }
+
+  .echo-page .echo-overview-toggle {
+    margin-block: -0.5rem;
+  }
+
+  .echo-page .echo-overview-credit {
+    margin-top: 0.25rem;
+  }
+
+  .echo-tags,
+  .echo-review-entry {
+    margin-top: 0.5rem;
+  }
+
+  .echo-tag {
+    min-height: 1.5rem;
+  }
+
+  .echo-sheet-actions {
+    padding-top: 0.5rem;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
 }
 

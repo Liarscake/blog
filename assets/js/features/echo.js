@@ -583,12 +583,14 @@ export default function initEcho(root, cleanups) {
             facts.replaceChildren();
             const addFact = (label, value) => {
                 if (!label || value == null || String(value).trim() === '') return;
+                const text = String(value);
+                const visualLength = Array.from(text).reduce((sum, character) => sum + (character.codePointAt(0) > 0x2e80 ? 2 : 1), 0);
                 const row = document.createElement('div');
-                row.className = 'echo-fact';
+                row.className = 'echo-fact' + (visualLength > 16 ? ' echo-fact--wide' : '');
                 const term = document.createElement('dt');
                 term.textContent = label;
                 const detail = document.createElement('dd');
-                detail.textContent = String(value);
+                detail.textContent = text;
                 row.append(term, detail);
                 facts.append(row);
             };

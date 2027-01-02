@@ -64,7 +64,7 @@ test('rejects malformed or duplicate identifiers before any network request', ()
   assert.throws(() => normalizeSources({ items: [{ type: 'movie', id: 'tt0245429' }] }), /TMDB/);
   assert.throws(() => normalizeSources({ items: [{ type: 'anime', id: 'subject-400602' }] }), /Bangumi/);
   assert.throws(() => normalizeSources({ items: [{ type: 'manga', id: 'frieren' }] }), /Bangumi/);
-  assert.throws(() => normalizeSources({ items: [{ type: 'game', id: 'hades' }] }), /RAWG/);
+  assert.throws(() => normalizeSources({ items: [{ type: 'game', id: '   ' }] }), /缺少 id/);
   assert.throws(() => normalizeSources({ items: [{ type: 'book', id: '12345' }] }), /ISBN/);
   assert.throws(() => normalizeSources({ items: [{ type: 'album', id: 'not-a-release-id' }] }), /Discogs/);
   assert.throws(() => normalizeSources({ items: [{ type: 'movie', id: '129', status: 'paused' }] }), /status/);
