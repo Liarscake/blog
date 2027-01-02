@@ -1,0 +1,317 @@
+{{- define "title" }}{{ .Title }} · Echo - {{ .Site.Title }}{{ end -}}
+
+{{- define "content" -}}
+{{- $catalog := hugo.Data.echo.catalog -}}
+{{- $items := slice -}}
+{{- if and $catalog $catalog.items -}}{{- $items = $catalog.items -}}{{- end -}}
+{{- $typeLabels := dict "movie" "电影" "series" "剧集" "anime" "番剧" "manga" "漫画" "game" "游戏" "book" "书籍" "album" "音乐" -}}
+{{- $typeIcons := dict "movie" "echo-i-film" "series" "echo-i-tv" "anime" "echo-i-sparkles" "manga" "echo-i-book" "game" "echo-i-gamepad" "book" "echo-i-book" "album" "echo-i-music" -}}
+{{- $statusLabels := dict "none" "" "want" "想要" "in_progress" "进行中" "done" "回响" -}}
+{{- $movieCount := len (where $items "type" "movie") -}}
+{{- $seriesCount := len (where $items "type" "series") -}}
+{{- $animeCount := len (where $items "type" "anime") -}}
+{{- $mangaCount := len (where $items "type" "manga") -}}
+{{- $gameCount := len (where $items "type" "game") -}}
+{{- $acgCount := add $animeCount $mangaCount $gameCount -}}
+{{- $bookCount := len (where $items "type" "book") -}}
+{{- $albumCount := len (where $items "type" "album") -}}
+
+<div class="echo-page" data-echo-page>
+    <svg class="echo-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="echo-i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="echo-i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+        <symbol id="echo-i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+        <symbol id="echo-i-film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></symbol>
+        <symbol id="echo-i-tv" viewBox="0 0 24 24"><path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/></symbol>
+        <symbol id="echo-i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+        <symbol id="echo-i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+        <symbol id="echo-i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+        <symbol id="echo-i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+        <symbol id="echo-i-gamepad" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></symbol>
+        <symbol id="echo-i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="echo-i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="echo-i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+        <symbol id="echo-i-review" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></symbol>
+    </svg>
+
+    <div class="echo-shell">
+        <div class="echo-hero">
+            <div class="echo-hero-copy">
+                <p class="echo-eyebrow"><span class="echo-eyebrow-mark" aria-hidden="true"></span>Echo · Wall</p>
+                <h1 class="echo-title">{{ .Title }}</h1>
+                <p class="echo-lead">Everything I've seen, read, or heard,<br>remains here.</p>
+            </div>
+            <div class="echo-index">
+                <svg class="echo-ripples" viewBox="0 0 280 132" aria-hidden="true" focusable="false">
+                    <g fill="none" stroke="currentColor" stroke-width="1">
+                        <circle cx="140" cy="66" r="18" opacity=".34"/>
+                        <circle cx="140" cy="66" r="34" opacity=".24"/>
+                        <circle cx="140" cy="66" r="52" opacity=".16"/>
+                        <circle cx="140" cy="66" r="72" opacity=".095"/>
+                        <circle cx="140" cy="66" r="94" opacity=".055"/>
+                    </g>
+                    <circle cx="140" cy="66" r="4.5" fill="currentColor"/>
+                </svg>
+                <dl class="echo-tally" aria-label="收藏统计">
+                    <div><dt>电影</dt><dd>{{ $movieCount }}</dd></div>
+                    <div><dt>剧集</dt><dd>{{ $seriesCount }}</dd></div>
+                    <div><dt>ACG</dt><dd>{{ $acgCount }}</dd></div>
+                    <div><dt>书籍</dt><dd>{{ $bookCount }}</dd></div>
+                    <div><dt>音乐</dt><dd>{{ $albumCount }}</dd></div>
+                </dl>
+            </div>
+        </div>
+
+        {{- if gt (len $items) 0 }}
+        <div class="echo-controls" data-echo-controls hidden>
+            <fieldset class="echo-filter">
+                <legend class="echo-sr-only">按媒介筛选</legend>
+                <div class="echo-segments">
+                    <input type="radio" name="echo-kind" id="echo-kind-all" value="all" checked>
+                    <label for="echo-kind-all">全部</label>
+                    <input type="radio" name="echo-kind" id="echo-kind-movie" value="movie">
+                    <label for="echo-kind-movie">电影</label>
+                    <input type="radio" name="echo-kind" id="echo-kind-series" value="series">
+                    <label for="echo-kind-series">剧集</label>
+                    <input type="radio" name="echo-kind" id="echo-kind-acg" value="acg">
+                    <label for="echo-kind-acg">ACG</label>
+                    <input type="radio" name="echo-kind" id="echo-kind-book" value="book">
+                    <label for="echo-kind-book">书籍</label>
+                    <input type="radio" name="echo-kind" id="echo-kind-album" value="album">
+                    <label for="echo-kind-album">音乐</label>
+                </div>
+            </fieldset>
+            <div class="echo-search" role="search">
+                <label class="echo-sr-only" for="echo-search-input">搜索回响</label>
+                <svg class="echo-icon echo-search-icon" aria-hidden="true" focusable="false"><use href="#echo-i-search"></use></svg>
+                <input id="echo-search-input" data-echo-search-input type="search" placeholder="搜索标题、作者或艺人" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+                <button type="button" class="echo-search-clear" data-echo-search-clear aria-label="清除搜索" hidden>
+                    <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#echo-i-close"></use></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="echo-resultbar">
+            <p class="echo-status" data-echo-status role="status" aria-live="polite" aria-atomic="true">共 {{ len $items }} 声回响</p>
+            <p class="echo-hint" aria-hidden="true">轻点封面，聆听一声回响</p>
+        </div>
+
+        <div class="echo-grid" data-echo-grid>
+            {{- range $index, $item := $items -}}
+                {{- $kind := index $item "type" -}}
+                {{- $label := index $typeLabels $kind | default "回响" -}}
+                {{- $groupLabel := $label -}}
+                {{- if in (slice "anime" "manga" "game") $kind -}}{{- $groupLabel = "ACG" -}}{{- end -}}
+                {{- $icon := index $typeIcons $kind | default "echo-i-star" -}}
+                {{- $title := index $item "title" | default "未命名回响" -}}
+                {{- $original := index $item "originalTitle" | default "" -}}
+                {{- $creator := index $item "creator" | default "" -}}
+                {{- $year := index $item "year" | default "" -}}
+                {{- $overview := index $item "overview" | default "" -}}
+                {{- $genres := index $item "genres" | default (slice) -}}
+                {{- $rating := index $item "rating" -}}
+                {{- $cover := index $item "cover" -}}
+                {{- $sourceURL := index $item "sourceUrl" | default "#" -}}
+                {{- $demo := index $item "demo" | default false -}}
+                {{- $review := strings.TrimSpace (index $item "review" | default "") -}}
+                {{- $state := index $item "status" | default "none" -}}
+                {{- $stateLabel := index $statusLabels $state | default "" -}}
+                {{- $haystack := printf "%s %s %s %s %s %s %s %s %s" $title $original $creator $label $groupLabel $year $stateLabel (delimit $genres " ") $overview | lower -}}
+                {{- $artWidth := 600 -}}
+                {{- $artHeight := 900 -}}
+                {{- if eq $kind "album" -}}{{- $artWidth = 600 -}}{{- $artHeight = 600 -}}{{- end -}}
+                {{- if eq $kind "game" -}}{{- $artWidth = 1280 -}}{{- $artHeight = 720 -}}{{- end -}}
+                {{- $hasCover := false -}}
+                {{- $coverSrc := "" -}}
+                {{- with $cover -}}
+                    {{- $coverSrc = index . "src" | default "" -}}
+                    {{- with index . "width" -}}{{- $artWidth = int . -}}{{- end -}}
+                    {{- with index $cover "height" -}}{{- $artHeight = int . -}}{{- end -}}
+                {{- end -}}
+                {{- if $coverSrc -}}{{- $hasCover = true -}}{{- end -}}
+            <article class="echo-item" data-echo-item data-echo-id="{{ $item.id }}" data-kind="{{ $kind }}" data-status="{{ $state }}" data-echo-search="{{ $haystack }}">
+                <a class="echo-art-link" href="{{ $sourceURL }}" target="_blank" rel="noopener noreferrer" data-echo-open="{{ $item.id }}" aria-label="查看《{{ $title }}》详情">
+                    <span class="echo-art" style="--echo-ratio: {{ $artWidth }} / {{ $artHeight }};">
+                        {{- if $hasCover }}
+                        <img src="{{ $coverSrc }}" alt="" width="{{ $artWidth }}" height="{{ $artHeight }}" loading="{{ if lt $index 2 }}eager{{ else }}lazy{{ end }}" decoding="async">
+                        {{- else }}
+                        <span class="echo-art-fallback" aria-hidden="true">
+                            <svg class="echo-icon echo-fallback-icon" focusable="false"><use href="#{{ $icon }}"></use></svg>
+                            <span>{{ $title }}</span>
+                        </span>
+                        {{- end }}
+                    </span>
+                </a>
+                <div class="echo-item-copy">
+                    <div class="echo-item-meta">
+                        <span class="echo-item-labels">
+                            <span class="echo-kind">
+                                <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#{{ $icon }}"></use></svg>
+                                <span>{{ $label }}</span>
+                            </span>
+                            {{- if ne $state "none" }}
+                            <span class="echo-state echo-state--{{ $state }}">
+                                {{- if eq $state "done" }}<svg class="echo-icon echo-state-check" aria-hidden="true" focusable="false"><use href="#echo-i-check"></use></svg>{{ end }}
+                                <span>{{ $stateLabel }}</span>
+                            </span>
+                            {{- end }}
+                            {{- if $review }}
+                            <span class="echo-review-mark">
+                                <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#echo-i-review"></use></svg>
+                                <span>评价</span>
+                            </span>
+                            {{- end }}
+                        </span>
+                        <span class="echo-item-signals">
+                            {{- if $demo }}<span class="echo-demo">示例</span>{{ end }}
+                            {{- with $rating }}
+                            <span class="echo-rating" role="img" aria-label="{{ .source | default $item.sourceName }} 评分 {{ printf "%.1f" .value }} 分，满分 {{ .scale }} 分">
+                                <svg class="echo-icon echo-star" aria-hidden="true" focusable="false"><use href="#echo-i-star"></use></svg>
+                                <span aria-hidden="true">{{ printf "%.1f" .value }}</span>
+                                <span class="echo-rating-scale" aria-hidden="true">/ {{ .scale }}</span>
+                            </span>
+                            {{- end }}
+                        </span>
+                    </div>
+                    <h3 class="echo-item-title">
+                        <a href="{{ $sourceURL }}" target="_blank" rel="noopener noreferrer" data-echo-open="{{ $item.id }}">{{ $title }}</a>
+                    </h3>
+                    {{- if or $creator $year }}
+                    <p class="echo-item-credit">{{ $creator }}{{ if and $creator $year }} · {{ end }}{{ $year }}</p>
+                    {{- end }}
+                </div>
+            </article>
+            {{- end -}}
+        </div>
+
+        <div class="echo-empty echo-no-results" data-echo-no-results hidden>
+            <svg class="echo-empty-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <circle cx="60" cy="60" r="5" fill="currentColor"/>
+                <circle cx="67" cy="60" r="13" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/>
+                <circle cx="76" cy="60" r="24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/>
+                <circle cx="87" cy="60" r="37" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".14"/>
+            </svg>
+            <h2>这里暂时没有回声</h2>
+            <p>换一个关键词，或者回到全部回响。</p>
+            <button type="button" class="echo-button echo-button--tinted" data-echo-reset>显示全部回响</button>
+        </div>
+
+        <dialog class="echo-sheet" id="echo-sheet" aria-labelledby="echo-sheet-title">
+            <article class="echo-sheet-panel">
+                <span class="echo-grabber" aria-hidden="true"></span>
+                <button type="button" class="echo-sheet-close" data-echo-close aria-label="关闭详情">
+                    <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#echo-i-close"></use></svg>
+                </button>
+                <div class="echo-sheet-body">
+                <div class="echo-sheet-layout">
+                    <div class="echo-sheet-visual">
+                        <span class="echo-sheet-art" data-echo-sheet-art>
+                            <img data-echo-sheet-image alt="" width="600" height="900" decoding="async">
+                        </span>
+                    </div>
+                    <div class="echo-sheet-content">
+                        <div class="echo-sheet-kicker">
+                            <span class="echo-kind echo-sheet-kind">
+                                <svg class="echo-icon" aria-hidden="true" focusable="false"><use data-echo-sheet-icon href="#echo-i-star"></use></svg>
+                                <span data-echo-sheet-kind></span>
+                            </span>
+                            <span class="echo-state" data-echo-sheet-state hidden>
+                                <svg class="echo-icon echo-state-check" data-echo-sheet-state-check aria-hidden="true" focusable="false" hidden><use href="#echo-i-check"></use></svg>
+                                <span data-echo-sheet-state-text></span>
+                            </span>
+                            <span class="echo-demo" data-echo-sheet-demo hidden>示例条目</span>
+                        </div>
+                        <h2 class="echo-sheet-title" id="echo-sheet-title"></h2>
+                        <p class="echo-sheet-original" data-echo-sheet-original hidden></p>
+                        <dl class="echo-facts" data-echo-sheet-facts></dl>
+                        <section class="echo-overview" data-echo-sheet-overview hidden>
+                            <div class="echo-overview-header" data-echo-overview-header>
+                                <h3>简介</h3>
+                                <button type="button" class="echo-overview-toggle" data-echo-overview-toggle aria-controls="echo-sheet-overview-text" aria-expanded="false" hidden>
+                                    <span class="echo-overview-toggle-expand">展开全文</span>
+                                    <span class="echo-overview-toggle-collapse">收起全文</span>
+                                    <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#echo-i-chevron-down"></use></svg>
+                                </button>
+                            </div>
+                            <div class="echo-overview-viewport" data-echo-overview-viewport>
+                                <p class="echo-overview-text" id="echo-sheet-overview-text" data-echo-sheet-overview-text></p>
+                            </div>
+                            <a class="echo-overview-credit" data-echo-sheet-overview-source target="_blank" rel="noopener noreferrer" hidden>
+                                <span data-echo-sheet-overview-source-text></span>
+                                <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#echo-i-arrow"></use></svg>
+                            </a>
+                        </section>
+                        <ul class="echo-tags" data-echo-sheet-tags aria-label="类型与主题" hidden></ul>
+                        <button type="button" class="echo-review-entry" data-echo-review-open aria-controls="echo-review-view" aria-expanded="false" hidden>
+                            <span class="echo-review-title">我的评价</span>
+                            <span class="echo-review-toggle" aria-hidden="true">
+                                <span>阅读</span>
+                                <svg class="echo-icon echo-review-chevron" focusable="false"><use href="#echo-i-chevron-down"></use></svg>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+                </div>
+                <div class="echo-sheet-actions">
+                    <a class="echo-button" id="echo-sheet-source" data-echo-sheet-source href="#" target="_blank" rel="noopener noreferrer">
+                        <span data-echo-sheet-source-label>查看来源</span>
+                        <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#echo-i-arrow"></use></svg>
+                    </a>
+                </div>
+                <section class="echo-review-view" id="echo-review-view" data-echo-review-view role="region" aria-labelledby="echo-review-heading" hidden>
+                    <div class="echo-review-inner">
+                        <div class="echo-review-toolbar">
+                            <button type="button" class="echo-review-back" data-echo-review-back>
+                                <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#echo-i-chevron-down"></use></svg>
+                                <span>返回作品</span>
+                            </button>
+                        </div>
+                        <div class="echo-review-intro">
+                            <p class="echo-review-eyebrow">私人手记</p>
+                            <h3 class="echo-review-heading" id="echo-review-heading">我的评价</h3>
+                            <p class="echo-review-work" data-echo-review-work></p>
+                        </div>
+                        <div class="echo-review-reader">
+                            <p class="echo-spoiler-warning" role="note">
+                                <svg class="echo-icon" aria-hidden="true" focusable="false"><use href="#echo-i-alert"></use></svg>
+                                <span><strong>剧透警告</strong>：以下内容可能涉及剧情。</span>
+                            </p>
+                            <div class="echo-review-scroll" data-echo-review-scroll tabindex="0" role="region" aria-label="评价正文">
+                                <p class="echo-review-text" data-echo-sheet-review-text></p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </article>
+        </dialog>
+        {{- else }}
+        <div class="echo-empty echo-empty--catalog">
+            <svg class="echo-empty-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <circle cx="60" cy="60" r="5" fill="currentColor"/>
+                <circle cx="60" cy="60" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+                <circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".22"/>
+            </svg>
+            <h2>回响尚未响起</h2>
+            <p>第一声回响正在路上。</p>
+        </div>
+        {{- end }}
+
+        <section class="echo-credits" aria-labelledby="echo-credits-title">
+            <div class="echo-credits-copy">
+                <p class="echo-credits-kicker" id="echo-credits-title">FILM &amp; TV · 致谢</p>
+                <p class="echo-credits-note">电影与剧集的资料、评分与海报来自 TMDB。</p>
+            </div>
+            <div class="echo-credits-tmdb">
+                <a class="echo-tmdb-link" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" aria-label="访问 TMDB 官网">
+                    <span class="echo-tmdb-mark">
+                        <img src="/echo/logos/tmdb-short.svg" alt="TMDB" width="274" height="36" loading="lazy" decoding="async">
+                    </span>
+                </a>
+                <p class="echo-credits-legal" lang="en">This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
+            </div>
+        </section>
+    </div>
+
+    <script type="application/json" id="echo-catalog">{{ $catalog | default (dict "items" (slice)) | jsonify | safeJS }}</script>
+</div>
+{{- end -}}

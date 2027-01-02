@@ -9,6 +9,7 @@ import initDiagrams from './features/mermaid.js';
 import initEcharts from './features/echarts.js';
 import initTypeit from './features/typeit.js';
 import initMapbox from './features/mapbox.js';
+import initEcho from './features/echo.js';
 import { getScrollTop } from './util.js';
 
 const SELECTORS = ['title', 'main.main'];
@@ -169,6 +170,16 @@ const readConfig = newDoc => {
 };
 
 const cleanupActivePage = () => {
+    // The custom Echo page exists before the first PJAX swap too.
+    const stopInitialEcho = window.__loveitPjaxStopInitialEcho;
+    if (typeof stopInitialEcho === 'function') {
+        window.__loveitPjaxStopInitialEcho = null;
+        try {
+            stopInitialEcho();
+        } catch (err) {
+            console.error('LoveIt PJAX: failed to stop the initial Echo page.', err);
+        }
+    }
     // Retire the comments observer and hashchange listener of the server-rendered page.
     const stopInitialComments = window.__loveitPjaxStopInitialComments;
     if (typeof stopInitialComments === 'function') {
@@ -517,6 +528,7 @@ const initPage = (theme, root, cleanups, autoInitScripts, newDoc, baseUrl) => {
     }
 
     if (document.getElementById('TableOfContents')) safe('toc', () => initToc(theme));
+    if (root.querySelector('[data-echo-page]')) safe('echo', () => initEcho(root, cleanups));
     safe('comments', () => initCommentsPage(theme, cleanups));
 };
 
@@ -614,6 +626,7 @@ const setupPageEventBridges = () => {
 };
 
 const startPjax = () => {
+    window.__loveitPjaxStopInitialEcho = initEcho(document.querySelector('main.main'));
     safe('prism', () => initPrismPage(document.querySelector('main.main')));
     if (typeof window.Pjax !== 'function') {
         console.error('LoveIt PJAX: Pjax is not loaded.');

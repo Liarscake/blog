@@ -2,6 +2,9 @@ baseURL = 'https://www.liarscake.com/'
 title = "Liar's cake 的博客"
 theme = 'LoveIt'
 
+# 回响的逐作品 Markdown 是同步脚本的输入，不是 Hugo 数据文件。
+ignoreFiles = ['/echo/sources$']
+
 # 网站语言, 仅在这里 CN 大写 ["en", "zh-CN", "fr", "pl", ...]
 locale = "zh-CN"
 # 语言名称 ["English", "简体中文", "Français", "Polski", ...]
@@ -56,6 +59,15 @@ enableEmoji = true
     title = ""
   [[menu.main]]
     weight = 4
+    identifier = "echo"
+    pre = ""
+    post = ""
+    name = "回响"
+    url = "/echo/"
+    # 当你将鼠标悬停在此菜单链接上时，将显示的标题
+    title = "回响 · Echo"
+  [[menu.main]]
+    weight = 5
     identifier = "about"
     pre = ""
     post = ""
@@ -132,7 +144,7 @@ enableEmoji = true
       logo = "/Avatar.png"
       # title name
       # 标题名称
-      name = "Liar's cake 的博客"
+      name = "Liar's cake的博客"
       # you can add extra information before the name (HTML format is supported), such as icons
       # 你可以在名称 (允许 HTML 格式) 之前添加其他信息, 例如图标
       pre = ""
@@ -209,7 +221,7 @@ enableEmoji = true
     svgFavicon = ""
     # browser theme color in the light theme
     # 浅色主题下的浏览器主题色
-    themeColor = "#ffffff"
+    themeColor = "#f2f2f7"
     # browser theme color in the dark theme
     # 深色主题下的浏览器主题色
     themeColorDark = "#1b1c20"
@@ -295,7 +307,7 @@ enableEmoji = true
       avatarURL = "/Avatar.png"
       # title shown in home page (HTML format is supported)
       # 主页显示的网站标题 (支持 HTML 格式)
-      title = "Liar's cake 的博客"
+      title = "Liar's cake的博客"
       # subtitle shown in home page (HTML format is supported)
       # 主页显示的网站副标题 (允许 HTML 格式)
       subtitle = "高中生 / 编程爱好者 / <a href='/about'>关于一切</a>"
